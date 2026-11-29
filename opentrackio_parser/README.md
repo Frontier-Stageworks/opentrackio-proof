@@ -80,7 +80,18 @@ theorem normalization_under_wellFormed (j : JsonValue) (s : Sample)
 `sampleNormalize_idempotent` derives nontrivially from `encodeSample_roundtrip`.
 `normalization_under_wellFormed` preserves decoded semantics for well-formed inputs;
 the `WellFormedSampleJson` hypothesis is a domain label — it marks intended application
-rather than doing load-bearing proof work.
+rather than doing load-bearing proof work (confirmed by direct inspection of the proof
+term, which cites only `sampleNormalize`, `hd`, and `encodeSample_roundtrip`).
+
+**Extended trust base (encode-side chain only).** `encodeSample_roundtrip` transitively
+cites `encodeVersionDigit_roundtrip` (`VersionEncoder.lean`), which uses `native_decide`
+for a string-boundary roundtrip the kernel can't reduce directly. `#print axioms`
+confirms this extends the axiom set to include `Lean.ofReduceBool` for
+`encodeSample_roundtrip`, `sampleNormalize_idempotent`, `sampleNormalize_encodeSample`,
+`normalization_under_wellFormed`, and `encodedSample_stable` — every public theorem that
+cites `encodeSample_roundtrip`, directly or transitively. The decoder-soundness theorems
+above and `wellFormed_normalize_eq_encode` do not carry this extension; see
+`docs/maps/correctness-assurance.md` § 7.
 
 ---
 
@@ -146,5 +157,5 @@ a packaging limitation only.
 
 ## Further reading
 
-- [Anti-vacuity audit](../docs/opentrack-parser-proof/anti-vacuity-audit.md) — theorem-level analysis of proof strength, known weak spots, and deferred limitations
-- [Work queue](../docs/opentrack-parser-proof/opentrack-parser-verification/work-queue.md) — full 18-slice development history
+- [Anti-vacuity audit](../docs/laps/opentrack-parser-proof/anti-vacuity-audit.md) — theorem-level analysis of proof strength, known weak spots, and deferred limitations
+- [Work queue](../docs/laps/opentrack-parser-proof/opentrack-parser-verification/work-queue.md) — full 18-slice development history

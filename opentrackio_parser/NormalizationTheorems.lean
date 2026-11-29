@@ -57,7 +57,10 @@ theorem wellFormed_normalize_eq_encode (j : JsonValue) (s : Sample)
     sampleNormalize j = encodeSample s := by
   simp only [sampleNormalize, hd]
 
--- Option A: for schema-clean JSON that decodes to s, normalization also decodes to s.
+-- Option A: holds for any j with decodeSample j = .ok s; the WellFormedSampleJson
+-- hypothesis is carried as a domain label for the intended well-formed-input use case
+-- but is not used by this proof (confirmed: bound anonymously below, cited nowhere
+-- in the proof term). See docs/limitations.md and docs/maps/correctness-assurance.md § 7.
 theorem normalization_under_wellFormed (j : JsonValue) (s : Sample)
     (_ : WellFormedSampleJson j) (hd : decodeSample j = .ok s) :
     decodeSample (sampleNormalize j) = .ok s := by

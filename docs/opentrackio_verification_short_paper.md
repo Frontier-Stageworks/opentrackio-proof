@@ -22,7 +22,7 @@ Many protocol bugs are mundane but serious: a field has the wrong key name, a mi
 
 The project therefore focused on conformance properties rather than trying to prove a specific production parser implementation correct. The Lean model acts as a precise reference point: it says what the protocol data model accepts, how it encodes values, and which invariants are guaranteed after decoding.
 
-A concrete example illustrates the value. The differential harness for this repository compares a Python camdkit adapter and a Mo-Sys C++ adapter across 18 OpenTrackIO fields. It exposed a real key-name bug: the Python adapter read `lens.focalLength`, while the normative OpenTrackIO field is `lens.pinholeFocalLength`. The Lean model uses the normative key. When added as a third oracle, it independently confirms which implementation matches the protocol model.
+A concrete example illustrates the value. The differential harness for this repository compares a Python camdkit adapter and a Mo-Sys C++ adapter across 18 OpenTrackIO fields. It previously exposed a real key-name bug, now fixed upstream (camdkit commit `8ffe4d5`): the Python adapter read `lens.focalLength`, while the normative OpenTrackIO field is `lens.pinholeFocalLength`. The Lean model uses the normative key. When added as a third oracle, it independently confirms which implementation matches the protocol model.
 
 This is the practical payoff of formalization: the proof-backed model does not merely say “some parser works.” It helps identify which interpretation of the protocol is correct when implementations disagree.
 

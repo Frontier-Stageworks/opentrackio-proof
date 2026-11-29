@@ -1,5 +1,9 @@
 # Proof Review: opentrackio-proof — Whole-Repo Audit
 
+> **Historical snapshot as of HEAD `b859352` (2026-05-24) — superseded, not maintained.**
+> See `docs/laps/whole-repo-review/audit-report.md`'s banner and
+> `docs/generated/theorem-inventory.md` for the current (339-declaration, 97-file) count.
+
 ## Verdict
 
 **accepted with notes — semantic notes only**

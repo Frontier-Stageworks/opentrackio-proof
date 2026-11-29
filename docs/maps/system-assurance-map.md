@@ -28,7 +28,7 @@ Phase 1 artifact.
 | Chokepoint | What routes through it | Why it's a chokepoint | Existing safeguards |
 |---|---|---|---|
 | `decodeSample` / `camdkit.from_json` / `dump_sample` | Every field of every sample | All downstream geometric/numeric reasoning depends on correct field extraction | Lean: proved decoder soundness + roundtrip. camdkit/cpp: unit tests only (26 / ~1 file) |
-| Principal-point + distortion coefficient conversion (`PrincipalPointConversion.lean`, `DistortionConversion.lean`) | Every OpenCV→OpenTrackIO lens parameter translation | Single shared formula; an error here silently mis-registers every rendered frame | Proved necessary+sufficient in Lean; 40 mutation-test theorems rule out known wrong variants |
+| Principal-point + distortion coefficient conversion (`PrincipalPointConversion.lean`, `DistortionConversion.lean`) | Every OpenCV→OpenTrackIO lens parameter translation | Single shared formula; an error here silently mis-registers every rendered frame | Proved necessary+sufficient in Lean; 34 mutation-test theorems rule out known wrong variants |
 | Brown-Conrady undistortion `U` | Every rendered pixel for a distorted lens | Shared by projection-matrix and FOV forms; sign/direction errors are invisible to ordinary unit tests | Proved structurally consistent (`fov_undistort_eq`); direction (SQ-CV-07) and injectivity (SQ-OL-07) open |
 
 ## Externally visible outputs

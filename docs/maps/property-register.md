@@ -72,7 +72,7 @@ Phase 2/3 artifact for the OpenTrackIO protocol assurance effort (`opentrackio-p
 
 - **Behavioral segment:** camdkit `docs/arrows/optical-characteristics.md`; `opentrackio-proof/opencv_opentrackio_proofs/`
 - **Claim:** The published SMPTE RIS conversion formulas (principal-point offset, 8 distortion-coefficient scalings) are the unique values making the OpenCV and OpenTrackIO pixel-projection pipelines agree for all normalised input coordinates, and no tested wrong variant of these formulas is consistent.
-- **Quantifiers in the claim:** for all real-valued `x'', y''` (principal point); for all `r` / all `(x', y')` (distortion, per polynomial degree); "no tested wrong variant" = the 40 mutation-test theorems specifically, not an exhaustive claim over all possible variants.
+- **Quantifiers in the claim:** for all real-valued `x'', y''` (principal point); for all `r` / all `(x', y')` (distortion, per polynomial degree); "no tested wrong variant" = the 34 mutation-test theorems specifically, not an exhaustive claim over all possible variants.
 - **Claim dimensions:**
   - principal-point conversion (1D and 2D)
   - distortion coefficient conversion (radial + tangential, whole-polynomial)

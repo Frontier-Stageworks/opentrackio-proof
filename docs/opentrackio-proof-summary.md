@@ -239,7 +239,7 @@ This result connects formally to the SMPTE RIS derivation [OTI-CVX]: both system
 
 ### 4.2 Mutation Tests
 
-Forty mutation-test theorems in `MutationTests.lean` address a natural adversarial question: are the published formulas the only ones that work, or are there plausible alternatives? The answer is no — every tested variant fails in a specific, provable way.
+Thirty-four mutation-test theorems in `MutationTests.lean` address a natural adversarial question: are the published formulas the only ones that work, or are there plausible alternatives? The answer is no — every tested variant fails in a specific, provable way.
 
 Variants tested fall into three categories:
 
@@ -504,7 +504,7 @@ The three proof areas — conversion, semantics, and parser — are proved indep
 
 ## 9. Conclusion
 
-This work applies Lean 4 machine-checked proof to three distinct but related mathematical properties of the OpenTrackIO ecosystem. The conversion proofs establish that the formulas in [OTI-CVX] are uniquely forced by coordinate-system consistency, ruling out alternatives through both necessity proofs and 40 explicit mutation tests. The semantic formalization establishes that the Brown-Conrady pipeline defined in [OLENS] is internally consistent — that its two characterizations, projection-matrix form and FOV form, agree under the coordinate translation specified in Equation 13 — and that the critical sign convention is load-bearing. The parser verification establishes encode/decode fidelity and structural invariant preservation for the OpenTrackIO v1.0.1 data model.
+This work applies Lean 4 machine-checked proof to three distinct but related mathematical properties of the OpenTrackIO ecosystem. The conversion proofs establish that the formulas in [OTI-CVX] are uniquely forced by coordinate-system consistency, ruling out alternatives through both necessity proofs and 34 explicit mutation tests. The semantic formalization establishes that the Brown-Conrady pipeline defined in [OLENS] is internally consistent — that its two characterizations, projection-matrix form and FOV form, agree under the coordinate translation specified in Equation 13 — and that the critical sign convention is load-bearing. The parser verification establishes encode/decode fidelity and structural invariant preservation for the OpenTrackIO v1.0.1 data model.
 
 None of these results were previously machine-checked. The conversion proof detected a bug in an earlier version of [OTI-CVX] — the missing `−w_shader/2` centering term. Formalization of the semantic pipeline surfaced 19 specification questions across the three proof areas (catalogued in `docs/specification-questions.md`), including an unexplained asymmetry in the OpenLensIO overscan equations between Equations 8 and 15. The differential testing harness exposed a key-name discrepancy between a production Python adapter and the normative schema: the adapter read `lens.focalLength` while the OpenTrackIO protocol specifies `lens.pinholeFocalLength`; the Lean oracle independently confirmed which was correct. These are the payoffs that formal methods delivers over prose reading and ordinary testing: it converts specification claims into executable, auditable, machine-verified statements, and surfaces the assumptions those claims require.
 

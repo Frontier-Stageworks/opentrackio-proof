@@ -1,9 +1,9 @@
 # openlensio_semantics — Lens Model Semantics
 
 Lean 4 formal verification of the [OpenLensIO](https://openlensio.org) v1.0.1
-Brown-Conrady distortion pipeline (D→U undistortion direction). 21 public theorems
-across 12 source files, all proved over exact reals (ℝ) using Mathlib's noncomputable
-infrastructure.
+Brown-Conrady distortion pipeline (D→U undistortion direction). 25 public theorem/lemma
+declarations across 12 source files, all proved over exact reals (ℝ) using Mathlib's
+noncomputable infrastructure.
 
 ---
 
@@ -37,6 +37,10 @@ theorem radial_zero_coefficients_identity
 All-zero radial and tangential coefficients reduce undistortion to the identity map.
 `radial_denominator_nonzero_zero_coeffs` proves that zero denominator coefficients
 make the denominator identically 1, confirming the domain predicate is satisfiable.
+
+`sensorRadius_nonneg` (`CoordinateTypes.lean`) additionally confirms the sensor-radius
+function is nonnegative by construction — a basic well-formedness fact used throughout
+the injectivity arguments below.
 
 ### Coordinate offset characterizations
 
@@ -135,6 +139,31 @@ must already know the input radius to recover the input. Determining r from U(ε
 requires inverting the map r ↦ R(r)·r, which the OpenLensIO spec (Eq 11) says requires
 numerical iteration for the general model. The explicit r parameter is the formal record
 of this gap.
+
+```lean
+theorem radialScale_mul_strictMono
+theorem radialScale_hScaleInj
+theorem undistortSub_injective_pure_radial
+theorem undistortSub_nonconstructive_left_inverse_pure_radial
+```
+
+(`InjectivityModel.lean`) These four discharge and lift the pure-radial injectivity
+result above into an unconditional one. `radialScale_mul_strictMono` proves
+`r ↦ radialScale k r * r` is strictly monotone on `[0, ∞)` via `HasDerivAt` and
+Mathlib's `strictMonoOn_of_deriv_pos`, under an explicit, checkable sign-separation
+condition on the radial coefficients (odd-order terms nonnegative, even-order terms
+nonpositive) plus a positive-denominator hypothesis. `radialScale_hScaleInj` then
+*constructively discharges* `undistortPoint_injective_pure_radial`'s caller-supplied
+`hScaleInj` hypothesis from that same sign-separation condition — so the pure-radial
+injectivity result above no longer needs an opaque hypothesis once the coefficients
+satisfy it. `undistortSub_injective_pure_radial` repackages `undistortPoint` as a
+plain function on the subtype of domain points (needed because `undistortPoint`
+carries a proof-dependent well-formedness argument) and lifts the per-point
+injectivity result to `Function.Injective`. `undistortSub_nonconstructive_left_inverse_pure_radial`
+then applies Mathlib's `Function.leftInverse_invFun` to that injectivity fact,
+producing a left inverse via `Classical.choice` — nonconstructive (it does not exhibit
+a computable formula), unlike `radialDescale_left_inverse_zero_tangential` above, but
+unconditional: it does not require the caller to separately supply the input radius.
 
 ---
 

@@ -63,7 +63,7 @@ Phase 4B artifact for the OpenTrackIO protocol assurance effort. Builds on Phase
 - **Primary direct-evidence method:** formal proof
 - **Supporting direct evidence:** none
 - **Enforcement mechanisms:** none
-- **Meta-evidence / discrimination challenge:** 40 mutation-test theorems (`MutationTests.lean`) — every tested wrong variant (wrong offset form, wrong F-power, coefficient swaps) is shown degenerate or inconsistent; this is the discrimination/anti-vacuity check for PROP-002
+- **Meta-evidence / discrimination challenge:** 34 mutation-test theorems (`MutationTests.lean`) — every tested wrong variant (wrong offset form, wrong F-power, coefficient swaps) is shown degenerate or inconsistent; this is the discrimination/anti-vacuity check for PROP-002
 - **Risk/assumption treatment:** none beyond the shared-specification risk noted above
 - **Evidence purpose (per method above):** property support
 - **Claim-surface coverage:** see `property-register.md § PROP-002/003 § Implementation / representation surface`
@@ -178,7 +178,7 @@ Phase 4B artifact for the OpenTrackIO protocol assurance effort. Builds on Phase
 - **Freshness:** current
 - **Important blind spot:** y-dimension (covered separately by EVID-006, not by this record), joint-2D and pure-radial case (still open PROP-003 residual gaps); whether the formalized formula is itself physically correct (PROP-004)
 - **Linked enforcement mechanisms:** none
-- **Meta-evidence:** 40 mutation-test theorems in `MutationTests.lean`
+- **Meta-evidence:** 34 mutation-test theorems in `MutationTests.lean`
 - **Risk/assumption treatment:** none
 
 ### EVID-004: Encode-side / full-roundtrip differential harness (camdkit, opentrackio-cpp) — planned

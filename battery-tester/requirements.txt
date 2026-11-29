@@ -1,0 +1,11 @@
+# battery-tester Python adapter dependencies.
+# Mirrors the `pip install` line in battery-tester/README.md's "Setup" section;
+# added so the dependency is also pip-installable via a manifest file, and so a
+# clean virtualenv setup is one command instead of a line copied from prose.
+# cbor2 is required transitively: python_adapter.py imports opentrackio_lib.py
+# from the sibling ris-osvp-metadata-camdkit checkout, which imports cbor2 at
+# module scope even though this harness only exercises JSON fixtures.
+cbor2
+jsonschema
+hypothesis
+pytest

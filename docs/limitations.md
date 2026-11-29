@@ -15,7 +15,24 @@ native JSON library parses JSON bytes before the Lean model sees them.
 **`WellFormedSampleJson (encodeSample s)` not proved.** The normalization theorems
 use `WellFormedSampleJson` as a precondition on inputs from outside the model.
 That `encodeSample` itself produces well-formed JSON is not proved — a private-boundary
-issue between `WellFormedSampleJson.lean` and `NormalizationTheorems.lean`.
+issue between `WellFormedSampleJson.lean` and `NormalizationTheorems.lean`. Separately,
+in `wellFormed_normalize_eq_encode` and `normalization_under_wellFormed`
+(`NormalizationTheorems.lean`), the `WellFormedSampleJson` hypothesis is bound anonymously
+and is confirmed, by direct inspection of the proof terms, to do no logical work in either
+proof — both theorems hold from `decodeSample j = .ok s` alone. It is retained as a domain
+label (it marks the intended well-formed-input use case), not because the proof requires it.
+
+**`native_decide` extends the trust base for the encode-side roundtrip chain.**
+`encodeVersionDigit_roundtrip` (`VersionEncoder.lean`) uses `native_decide` rather than
+`decide` for a roundtrip that crosses a string boundary (`toString`/`String.toNat?`) the
+kernel evaluator cannot reduce. This adds `Lean.ofReduceBool` to the axiom set of that
+theorem and of every theorem that cites it, directly or transitively — confirmed by
+`#print axioms`: `encodeVersionValue_roundtrip`, `encodeProtocol_roundtrip`,
+`encodeSample_roundtrip`, `sampleNormalize_idempotent`, `sampleNormalize_encodeSample`,
+`normalization_under_wellFormed`, and `encodedSample_stable`. The parser's decoder-soundness
+and error-correctness theorems, and `wellFormed_normalize_eq_encode`, do not depend on
+`encodeSample_roundtrip` and so retain the standard Mathlib-only axiom set. See
+`docs/maps/correctness-assurance.md` § 7 for the canonical statement of this boundary.
 
 **Numeric upper bounds not proved.** `PositiveRational` enforces strict positivity.
 Frame rate ≤ 240, pixel count limits, angle ranges, and similar schema-level bounds

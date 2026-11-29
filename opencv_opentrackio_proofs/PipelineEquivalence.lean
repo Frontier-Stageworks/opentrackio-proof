@@ -12,3 +12,4 @@ import Pipeline.RadialPipeline
 import Pipeline.PixelSufficiency
 import Pipeline.PixelIffHelpers
 import Pipeline.PixelIff
+import Pipeline.PixelIffCorrected

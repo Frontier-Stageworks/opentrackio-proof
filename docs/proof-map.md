@@ -1,8 +1,14 @@
 # Proof Map
 
-Maps every public theorem to its source file, proof area, and what it establishes.
-Helper lemmas inside namespaces are omitted; theorems in `MutationTests.lean` are
-grouped rather than listed individually.
+Maps every headline/as-published public theorem to its source file, proof area, and
+what it establishes. Helper lemmas inside namespaces are omitted; theorems in
+`MutationTests.lean` are grouped rather than listed individually. This map does not
+enumerate the real-calibration, numerical-inversion, bounded-invertibility, or
+y-pixel extensions under `opencv_opentrackio_proofs/Pipeline/` (161 of that
+directory's 171 declarations) — see `opencv_opentrackio_proofs/Pipeline/README.md`'s
+"Extensions beyond the core iff theorem" table for those, and
+`docs/generated/theorem-inventory.md` for a mechanically-generated, complete
+declaration census across the whole repository.
 
 ---
 
@@ -38,7 +44,7 @@ grouped rather than listed individually.
 | `linear_projection_pixel_equivalence_2d_iff` | Linear projection agrees for all `(x, y)` ↔ principal-point conversions hold |
 | `radial_distortion_value_equivalence` | Rational radial scale factor agrees at corresponding radii; OTI denominator nonzero iff CV denominator nonzero |
 
-### Full pipeline equivalence (`Pipeline/`)
+### Full pipeline equivalence (`Pipeline/`) — core theorems only; see `Pipeline/README.md` for the full 32-file/171-declaration directory
 
 | Theorem | File | What it proves |
 |---------|------|---------------|

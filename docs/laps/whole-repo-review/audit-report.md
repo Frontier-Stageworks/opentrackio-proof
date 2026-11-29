@@ -1,5 +1,16 @@
 # LAPS Audit: opentrackio-proof — Whole-Repo
 
+> **Historical snapshot as of HEAD `b859352` (2026-05-24) — superseded, not maintained.**
+> This audit's declaration census (138 + 7 = 145) covers the repository as it existed
+> ~125 commits ago. The current repository (commit `3ae7a86`, 2026-11-23) contains 339
+> theorem/lemma declarations across 97 files — see `docs/generated/theorem-inventory.md`
+> for a mechanically regenerated, current count, and
+> `audit/documentation/RECONCILED_FINDINGS.md` (finding DOC-003) for how this gap was
+> found and why no newer periodic whole-repo census superseded this one. The semantic
+> findings below (the three low-severity notes) are not known to be stale — they concern
+> specific theorems whose statements have not changed — but this document's declaration
+> *count* should not be cited as current.
+
 ## Audit Target
 
 - Lean project root: `/Users/markstalzer/github/opentrackio-proof`

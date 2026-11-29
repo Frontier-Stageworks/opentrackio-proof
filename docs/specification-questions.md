@@ -154,7 +154,7 @@ exhibits `ws/w ≠ fx` with pixel agreement still holding, mechanically
 confirming the naive analog of the existing iff would be false under the
 corrected hypotheses, not merely unproved.
 
-This does not contradict the 40 mutation tests in `MutationTests.lean`: those
+This does not contradict the 34 mutation tests in `MutationTests.lean`: those
 tests vary the *power of F on the OpenTrackIO side* of the paper's own stated
 consistency condition (e.g. testing `q1 = p1/F⁴` instead of `p1/F²`) and show
 such variants are degenerate. They do not test varying the power of F on the

@@ -68,9 +68,15 @@ End-to-end pixel coordinate preservation, connecting the two preceding files.
 
 Full end-to-end pipeline equivalence is proved in `Pipeline/` — see below.
 
-### `Pipeline/` — 3 theorems
+### `Pipeline/` — 3 core theorems (as-published x-pixel result; directory contains 32 files / 171 declarations in total)
 
 Full pipeline equivalence: both radial and tangential distortion composed with linear projection.
+This section describes only the core, as-published x-pixel iff theorem below.
+`Pipeline/` also contains the y-pixel symmetric companion, real-calibration
+validation, and numerical-inversion/bounded-invertibility extensions — see
+`Pipeline/README.md`'s "Extensions beyond the core iff theorem" table for the
+full 32-file, 171-declaration breakdown and pointers into `audit/*.md` and
+`docs/laps/*`.
 
 | Theorem | Statement |
 |---|---|
@@ -84,10 +90,9 @@ The theorem is an x-component proof (the y-component is symmetric). The forward 
 
 ## Future work
 
-Natural extensions not yet proved:
-
-- **y-coordinate symmetry** — the y-component proof is symmetric to the x-component (p1 ↔ p2 swapped); not yet written.
-- **Full 2D point equivalence** — a single theorem combining x and y, showing both components agree iff `wₛ/w = fx`.
+- **y-coordinate symmetry** — now proved (`Pipeline/PixelIffY.lean`,
+  `opencv_openlensio_full_pipeline_pixel_iff_y`); see `docs/laps/y-pixel-equivalence/`.
+  Not yet done: a single theorem combining x and y into one joint 2D statement.
 - **Pure-radial special case** — when `p1 = p2 = 0`, `wₛ/w = fx` is not entailed by pixel agreement; a separate theorem characterizing the pure-radial case is not yet proved.
 
 ## Building

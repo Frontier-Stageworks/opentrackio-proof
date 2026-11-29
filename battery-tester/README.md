@@ -23,8 +23,19 @@ Runs up to three adapters — Python, C++, and optionally a proof-backed Lean or
 ### Python dependencies
 
 ```sh
-pip install cbor2 jsonschema hypothesis pytest
+pip install -r requirements.txt
 ```
+
+(equivalently, `pip install cbor2 jsonschema hypothesis pytest`). On a system
+Python with PEP 668 externally-managed-environment protection, install into a
+virtualenv first (`python3 -m venv .venv && source .venv/bin/activate`) rather
+than passing `--break-system-packages`. If `cbor2` is missing, the Python
+adapter currently fails by resolving every field to `null` rather than raising
+a visible error — this looks like a mass implementation divergence in the
+report, not a missing dependency; see
+`audit/documentation/RECONCILED_FINDINGS.md` (DOC-006) and
+`audit/documentation/ENGINEERING_FOLLOWUP.md` for the adapter-robustness fix
+this should eventually get (not applied by this documentation pass).
 
 ### Build — Mo-Sys C++ adapter (dump_sample)
 

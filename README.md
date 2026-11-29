@@ -39,8 +39,10 @@ output under exactly the conditions the conversions require.
 
 Covers the principal-point conversion, all radial and tangential distortion
 parameter conversions, end-to-end pixel coordinate preservation, and the main
-pipeline equivalence result: the x-pixel outputs agree for all normalised inputs
-if and only if `ws/w = fx` (given all coefficient conversions hold).
+pipeline equivalence result: given at least one nonzero tangential coefficient
+(`p1 ≠ 0 ∨ p2 ≠ 0` — the forward direction does not hold for a pure-radial lens),
+the x-pixel outputs agree for all normalised inputs if and only if `ws/w = fx`
+(given all coefficient conversions hold).
 
 **Claim scope.** "The two full pipelines" means: OpenCV's forward-distortion
 formula, and the *same* formula shape applied to the converted `l`/`q`
@@ -54,7 +56,7 @@ undistortion. See `opencv_opentrackio_proofs/Pipeline/README.md`'s "Claim
 scope" section, `docs/specification-questions.md` (SQ-CV-07), and
 `docs/limitations.md`.
 
-An additional 40 mutation-test theorems in `MutationTests.lean` prove that
+An additional 34 mutation-test theorems in `MutationTests.lean` prove that
 every known wrong-formula variant — wrong scaling power, wrong coefficient swap,
 wrong offset form — is either degenerate or inconsistent with the full-polynomial
 identity.
@@ -91,10 +93,22 @@ Key properties proved:
   arrays, valid protocol-version digits, nonempty strings, and lens encoder
   presence constraints
 - `sampleNormalize_idempotent` — normalization is stable after one pass
-- `normalization_under_wellFormed` — normalization preserves decoded semantics
-  for well-formed inputs
+- `normalization_under_wellFormed` — decode-then-normalize recovers the same
+  decoded value whenever the input already decodes successfully; the
+  `WellFormedSampleJson` hypothesis is carried as a domain label (it marks the
+  intended well-formed-input use case) but is not load-bearing in this
+  theorem's own proof — the proof holds from `decodeSample j = .ok s` alone
 - Lean harness / battery-tester adapter support extraction of the 18 comparison
   fields used by the differential harness
+
+`encodeVersionDigit_roundtrip` and its dependents — including `encodeSample_roundtrip`,
+`sampleNormalize_idempotent`, and `normalization_under_wellFormed` above — use
+`native_decide` rather than `decide` for a string-boundary roundtrip the kernel
+can't reduce, extending their trust base to include `Lean.ofReduceBool` in
+addition to the standard Mathlib axiom set. The parser's *decoder*-soundness
+and error-correctness theorems do not carry this extension. See
+`docs/maps/correctness-assurance.md` § 7 for the full, mechanically-verified
+dependency list.
 
 The harness runs via:
 
@@ -123,7 +137,7 @@ explicitly outside the proved parser core.
 ## openlensio_semantics — Lens model semantics
 
 Lean 4 formal verification of the [OpenLensIO](https://openlensio.org) v1.0.1
-Brown-Conrady distortion pipeline (D→U direction). 21 public theorems across
+Brown-Conrady distortion pipeline (D→U direction). 25 public theorem/lemma declarations across
 12 source files, all proved over exact reals (ℝ) using Mathlib's noncomputable
 infrastructure.
 
@@ -188,9 +202,11 @@ python run.py --with-lean
 python run.py --fixture complete_static_example --with-lean
 ```
 
-Exposes real implementation bugs — the harness currently finds a key-name defect
-in the Python camdkit adapter (`lens.focalLength` vs `lens.pinholeFocalLength`),
-independently confirmed by the Lean oracle.
+Exposes real implementation bugs — the harness previously found and attributed a
+key-name defect in the Python camdkit adapter (`lens.focalLength` vs
+`lens.pinholeFocalLength`), independently confirmed by the Lean oracle. That
+defect is now fixed upstream (camdkit commit `8ffe4d5`); it is kept here as a
+worked illustration of the harness's discrimination mechanism, not as a live finding.
 
 [Full details](battery-tester/README.md)
 

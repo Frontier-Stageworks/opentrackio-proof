@@ -100,7 +100,7 @@ Enforcement mechanisms:
   none
         ↓
 Meta-evidence / discrimination:
-  40 mutation-test theorems; each tested wrong variant shown degenerate or
+  34 mutation-test theorems; each tested wrong variant shown degenerate or
   inconsistent. Historical regression guard: buggy_principal_point_conversion_inconsistent
   proves the earlier published formula (missing the -w_shader/2 term) is
   mathematically inconsistent.

@@ -98,6 +98,34 @@ ws/w = fx.
 | `PixelIffHelpers.lean` | Five helper lemmas in `namespace PipelineEquivalence` |
 | `PixelIff.lean` | `opencv_openlensio_full_pipeline_pixel_iff` — the main iff theorem |
 
+## Extensions beyond the core iff theorem
+
+The table above lists the 6 files (`OpenCVModel.lean`, `RadialPipeline.lean`,
+`PixelSufficiency.lean`, `PixelIffHelpers.lean`, `PixelIff.lean`,
+`PixelIffCorrected.lean`) that formalize the as-published pipeline-equivalence
+result and the suspected-tangential-bug investigation above. This directory
+contains 32 files and 171 theorem/lemma declarations in total (mechanically
+derived — see `scripts/generate_inventory.py` and
+`docs/generated/theorem-inventory.md`). The remaining 26 files are
+y-pixel-equivalence, real-calibration, and numerical-inversion extensions to
+this core result — kernel-checked and building, but not previously reachable
+from this README:
+
+| Extension | Files | Declarations | Documentation |
+|---|---|---|---|
+| y-pixel equivalence (symmetric companion to the x-pixel result above) | `PixelSufficiencyY.lean`, `PixelIffY.lean`, `PixelIffCorrectedY.lean`, `PixelIffHelpersY.lean` | 9 | `docs/laps/y-pixel-equivalence/` |
+| Real-camera calibration validation | `RealCalibrationExamples.lean`, `RealCalibrationExamplesImproved.lean`, `RealCalibrationKinectImproved.lean` | 42 | `audit/REAL_CALIBRATION_VALIDATION.md`, `audit/IMPROVED_REAL_CALIBRATION_BOUNDS.md` |
+| Certified numerical inversion / bounded-domain invertibility | `TightBoundsWithDenominator.lean`, `TightBoundsNoDenominator.lean`, `TightBoundsInjectivity.lean` | 33 | `audit/CERTIFIED_NUMERICAL_INVERSION.md`, `audit/BOUNDED_DOMAIN_INVERTIBILITY.md`, `docs/laps/bounded-domain-invertibility/`, `docs/laps/bounded-inverse-approximation/` |
+| Rational-distortion bounds and injectivity | `RationalDistortionBounds.lean`, `RationalDistortionBridge.lean`, `RationalDistortionExamples.lean`, `RationalDistortionInjectivity.lean`, `RationalRadialBounds.lean` | 43 | `audit/PIXEL_ACCURACY_DOMAIN_AUDIT.md` |
+| Signed-cubic denominator bounds | `SignedCubicBounds.lean`, `SignedCubicBoundsGlobal.lean` | 14 | `audit/REAL_CAMERA_CERTIFICATION_GAPS.md` |
+| Inverse conjugacy, iteration-error bounds, full-image/pixel-accuracy injectivity | `KinectGlobalDenominator.lean`, `FullImageInjectivity.lean`, `ForwardConjugacy.lean`, `InverseConjugacyApplication.lean`, `InverseConjugacyExample.lean`, `IterationErrorBounds.lean`, `PixelIterationBounds.lean`, `PixelAccuracy2D.lean` | 20 | `audit/INVERSE_CONJUGACY_IMPLEMENTATION.md`, `docs/laps/undistort-invertibility/`, `docs/laps/inverse-existence/`, `docs/laps/inverse-injectivity/` |
+| Model-shell re-exports (no new theorems) | `OpenTrackIOModel.lean` | 0 | — |
+
+These extensions were not independently re-verified theorem-by-theorem against
+their `audit/*.md` reports as part of the documentation remediation that added
+this table; see `audit/documentation/RECONCILED_FINDINGS.md` for the scope of
+what was and wasn't re-checked.
+
 ## Future work
 
 Natural extensions and open gaps:

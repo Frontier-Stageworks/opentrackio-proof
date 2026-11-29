@@ -73,12 +73,12 @@ See `system-assurance-map.md` for the full map. Summary:
 | Claim | Property Type | Evidence IDs | Current support |
 |---|---|---|---|
 | Published principal-point and distortion-coefficient conversion formulas are necessary and sufficient for pixel consistency | Equivalence (formula-level) | EVID-003 | Formally proved; complete as scoped |
-| 40 tested wrong-formula variants are all shown degenerate or inconsistent | Equivalence (discrimination) | EVID-003 | Formally proved |
+| 34 tested wrong-formula variants are all shown degenerate or inconsistent | Equivalence (discrimination) | EVID-003 | Formally proved |
 
 **Coverage facts:**
 - Formalizability: pure algebra over `ℝ`, within Mathlib's existing tactic set; no custom axioms.
 - Quantifier coverage: theorem statements are literal `∀`-quantified biconditionals over the claimed domain.
-- Discrimination result: 40 mutation-test theorems confirm no tested wrong variant also satisfies the consistency condition.
+- Discrimination result: 34 mutation-test theorems confirm no tested wrong variant also satisfies the consistency condition.
 - Historical regression: the earlier SMPTE RIS paper's own buggy formula (missing `−w_shader/2` term) is proved inconsistent (`buggy_principal_point_conversion_inconsistent`), guarding against reintroducing that specific historical error.
 
 **Accepted / Rejected — formula scope:**
@@ -138,7 +138,7 @@ See `system-assurance-map.md` for the full map. Summary:
 |---|---|---|
 | Lean formal proof (conversion formulas, pipeline x-dimension, parser roundtrip/soundness) | Any formula violating its own stated consistency condition; any decoder violating type-carried structural invariants | Whether the formalized formula is itself physically correct (§ 3.4); byte-level JSON parsing; production-code correspondence |
 | battery-tester 3-way differential (camdkit vs opentrackio-cpp vs Lean oracle) | Field-level decode disagreement between any pair of the three implementations, on the 18 exercised fields | Fields outside the 18-field intersection; encode-side/roundtrip behavior of camdkit/opentrackio-cpp; CBOR input |
-| Mutation tests (`MutationTests.lean`, 40 theorems) | Plausible wrong-formula variants for the conversion math | Wrong variants not anticipated by the mutation set |
+| Mutation tests (`MutationTests.lean`, 34 theorems) | Plausible wrong-formula variants for the conversion math | Wrong variants not anticipated by the mutation set |
 
 **Evidence independence note:** The differential layer and the Lean formal-proof layer are complementary and substantially independent — three different authors/organizations, three languages, no shared decode code (see `evidence-matrix.md § Differential-testing entries requiring extra scrutiny`). The one shared-bug risk across all layers is the published schema/specification text itself: a misreading or genuine ambiguity in the spec (as SQ-CV-06/SQ-CV-07 already demonstrate exists) would not be caught by agreement among implementations that all consulted the same source.
 
@@ -190,7 +190,8 @@ opentrackio-cpp's own correctness is assessed only through its black-box JSON-in
 
 # 7. Trusted Base
 
-- **Lean 4 kernel + Mathlib** — every formal-proof claim (§ 3.2, § 3.3, parser decoder/roundtrip proofs) is only as trustworthy as Lean's kernel and the Mathlib axioms it builds on. No custom axioms were introduced.
+- **Lean 4 kernel + Mathlib** — every formal-proof claim in § 3.2, § 3.3, and the parser's *decoder*-soundness/error-correctness theorems (`decodeSample_*_sound`, `decodeProtocol_missing_*`, etc.) depends only on Lean's three standard foundational axioms (`propext`, `Classical.choice`, `Quot.sound`) — confirmed by direct `#print axioms` against the current checkout, not inferred from the absence of a textual `native_decide`/`axiom` grep hit. No custom axioms were introduced anywhere in the repository.
+- **`native_decide` extended trust base (parser *encode*-side chain only).** `encodeVersionDigit_roundtrip` (`VersionEncoder.lean:41`) uses `native_decide` because its roundtrip crosses a string boundary (`toString`/`String.toNat?`) the kernel evaluator cannot reduce; this adds `Lean.ofReduceBool` (the native-compiler-trust axiom) to its axiom set, and to every theorem that cites it, directly or transitively. Mechanically verified by `#print axioms` (not grep) to carry this extended trust base: `encodeVersionDigit_roundtrip`, `encodeVersionValue_roundtrip`, `encodeProtocol_roundtrip` (all `VersionEncoder.lean`), `encodeSample_roundtrip` (`SampleEncoder.lean`), and — because they cite `encodeSample_roundtrip` — `sampleNormalize_idempotent`, `sampleNormalize_encodeSample`, `normalization_under_wellFormed`, and `encodedSample_stable` (all `NormalizationTheorems.lean`). This is every public theorem downstream of the one `native_decide` use, confirmed by grepping for direct citations of the four tainted `VersionEncoder`/`SampleEncoder` theorems and re-running `#print axioms` on each result — not merely the immediate caller. `wellFormed_normalize_eq_encode` (`NormalizationTheorems.lean`) does **not** carry this extended base, because its proof does not cite `encodeSample_roundtrip`. These eight theorems' correctness therefore depends on the Lean native compiler faithfully implementing `toString`/`String.toNat?`, in addition to the kernel; every other theorem in the repository — including every pipeline, semantics, inverse-approximation, and parser *decoder* theorem — does not.
 - **`lake env lean --run` harness path** — the Lean adapter in battery-tester runs via this path rather than a compiled native binary, due to a documented Lean 4.29.0/Darwin 25.3.0 linker incompatibility (packaging limitation only, not a soundness gap per `docs/limitations.md`).
 - **nlohmann JSON** — `opentrackio-cpp`'s JSON parsing dependency; its own correctness is an accepted external assumption (§ 5.2).
 - **Python `json` module** — camdkit's and the battery-tester's own JSON parsing dependency; not independently investigated.
@@ -198,7 +199,7 @@ opentrackio-cpp's own correctness is assessed only through its black-box JSON-in
 
 # 8. Summary of Guarantees
 
-- The published OpenCV→OpenTrackIO principal-point and distortion-coefficient conversion formulas are proved to be the unique values satisfying their own stated consistency condition, and 40 tested wrong variants are proved inconsistent or degenerate (§ 3.2 — formally proved, complete as scoped).
+- The published OpenCV→OpenTrackIO principal-point and distortion-coefficient conversion formulas are proved to be the unique values satisfying their own stated consistency condition, and 34 tested wrong variants are proved inconsistent or degenerate (§ 3.2 — formally proved, complete as scoped).
 - The full x-pixel and y-pixel pipelines are each proved to agree between OpenCV and OpenTrackIO under the stated conversions and aspect condition (§ 3.3 — formally proved for both dimensions; the joint 2D and pure-radial cases remain open).
 - camdkit, opentrackio-cpp, and the Lean oracle are differentially confirmed to agree on 18 named fields across 80 specific fixtures, with one historical divergence found, attributed, and fixed upstream (§ 3.1 — differentially supported over the exercised corpus, not a universal claim).
 - Two specification-level questions (SQ-CV-06, SQ-CV-07) remain genuinely open and are explicitly not resolved by anything in this document (§ 3.4, § 6.2) — neither should be treated as settled in either direction.
