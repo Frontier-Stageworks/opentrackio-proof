@@ -1,2 +1,11 @@
 .lake/build/
 .lake/packages/
+
+# scripts/generate_inventory.py's temporary axiom-inspection scratch file.
+# Created via tempfile with a random suffix and removed in a `finally` block;
+# this entry is only a defense-in-depth backstop against a hard kill (SIGKILL)
+# leaving one behind — see audit/ASSURANCE_INFRASTRUCTURE_HARDENING.md.
+.inventory_axiom_scratch_*.lean
+
+__pycache__/
+.pytest_cache/

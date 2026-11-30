@@ -173,19 +173,26 @@ they were *mis*-disclosed.
 
 ---
 
-## 8. Extending the mechanical axiom inventory to full coverage
+## 8. Extending the mechanical axiom inventory to full coverage — RESOLVED 2026-11-29
 
-**Issue:** `scripts/generate_inventory.py`'s axiom-dependency table covers a curated
-list of ~29 principal/headline theorems, not all 339 declarations in the repository.
+**Issue (as originally recorded):** `scripts/generate_inventory.py`'s axiom-dependency
+table covered a curated list of ~29 principal/headline theorems, not all 339 public
+declarations in the repository.
 
-**Why not fixed here:** Not strictly out of scope (it's tooling, not a proof change),
-but extending it to every public declaration requires importing every module into one
-scratch file and printing axioms for every public name — a larger mechanical effort
-better done as its own follow-up than folded into this pass, given the number of
-modules involved and the need to handle namespace-qualified names correctly.
-
-**Recommendation:** Generate the `PRINCIPAL_THEOREMS` dict's keys programmatically from
-a full declaration scan (already half-built: `gather_area_counts()` already walks every
-file) rather than hand-curating it, and batch the `#print axioms` calls to avoid a
-single enormous scratch file. Would make the inventory genuinely exhaustive rather than
-curated.
+**Resolution:** Implemented in the assurance-infrastructure-hardening pass — see
+`audit/ASSURANCE_INFRASTRUCTURE_HARDENING.md`. `scripts/generate_inventory.py` now
+inspects all 373 project-owned theorem/lemma declarations (339 public + 34 private,
+every one `discover_decls()` finds), not a curated subset. The original recommendation
+("generate the theorem list programmatically from a full declaration scan") undersold
+the real obstacle: a declaration name alone is not enough to invoke `#print axioms`
+correctly from outside its own file — `private` declarations are not resolvable by
+short name from a different module's scope at all, and namespace-qualified names
+resolve ambiguously without tracking the enclosing `namespace` block. The actual fix
+calls `Lean.collectAxioms` directly on each declaration's resolved kernel `Name`
+(obtained by cross-referencing the regex-discovered name against the Lean elaborator's
+own environment metadata — module origin, `private`-mangling, namespace qualification —
+rather than guessing the mangled name from the source text). This mechanically confirmed,
+across the full 373-declaration set and not merely the previously-curated 29, that
+exactly 8 declarations carry the `native_decide` extension and zero carry `sorryAx` —
+the same answer the manual citation-graph closure search (REC-001) found, now backed by
+exhaustive inspection rather than curation plus a grep-driven closure argument.

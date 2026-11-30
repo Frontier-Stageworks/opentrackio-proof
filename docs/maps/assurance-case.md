@@ -43,8 +43,14 @@ Risk/assumption treatment:
   none beyond the shared-specification risk noted in correctness-assurance.md § 4
         ↓
 Current support:
-  Differentially supported over 80 exercised fixtures (4 canonical + 76
-  generated); not a claim of universal agreement over all valid samples.
+  Not current evidence of full 18-field agreement. The last executed, dated
+  run (2026-05-19) found 17 of 18 fields agreeing, with one attributed
+  divergence (lens.pinholeFocalLength, a camdkit key-name bug) fixed upstream
+  in camdkit commit 8ffe4d5 (2026-05-21) — after that run, not re-verified by
+  it. Differentially supported over 80 exercised fixtures (4 canonical + 76
+  generated) as of that run; not a claim of universal agreement over all
+  valid samples. See correctness-assurance.md § 3.1 and evidence-matrix.md's
+  EVID-001 execution-state field.
         ↓
 Residual gaps:
   - Description: no encode-side/full-roundtrip differential coverage for camdkit or opentrackio-cpp

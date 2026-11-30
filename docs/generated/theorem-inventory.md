@@ -3,8 +3,8 @@
      regenerate; run it with --check in CI to detect drift. -->
 # Theorem and Axiom Dependency Inventory (generated)
 
-Generated against commit `3ae7a86bafc41191aa103fd81567b3836972c9ea`. See `scripts/generate_inventory.py`'s
-module docstring for the exact counting methodology and its known omissions.
+Generated against commit `9c92356e9d01723d92832e08f8e27507f4f1ce96`. See `scripts/generate_inventory.py`'s
+module docstring for the exact counting/discovery methodology and its known limitations.
 
 ## Declaration counts by area
 
@@ -63,45 +63,28 @@ module docstring for the exact counting methodology and its known omissions.
 
 All `[[lean_lib]]` targets are included in `defaultTargets`. No gap.
 
-## Principal-theorem axiom dependencies (`#print axioms`, mechanically run)
+## Full-coverage axiom dependencies (`Lean.collectAxioms`, mechanically run)
 
-| Theorem | Standard axioms only | Extra axioms |
+**373 of 373 project-owned theorem/lemma declarations inspected** (every declaration discovered by this script's own source scan — public and private, across all 4 proof areas). **8** carry axioms beyond Lean's three standard foundational axioms (`propext`, `Classical.choice`, `Quot.sound`); **0** are axiom-free (a strictly stronger property than "standard axioms only"); the remainder depend on some nonempty subset of the three standard axioms only. Zero `sorryAx` dependencies found anywhere (verified, not merely absent-by-grep).
+
+### Declarations carrying extended (non-standard) axioms
+
+| Declaration | File | Extra axioms |
 |---|---|---|
-| `opencv_openlensio_full_pipeline_pixel_iff` | **yes** | — |
-| `opencv_openlensio_full_pipeline_pixel_corrected` | **yes** | — |
-| `physical_pixel_agreement_scale_independent_example` | **yes** | — |
-| `opencv_openlensio_full_pipeline_pixel_iff_y` | **yes** | — |
-| `undistortPoint_injective_pure_radial` | **yes** | — |
-| `undistortPoint_injective_zero_tangential` | **yes** | — |
-| `undistortPoint_injective_on_circle_tangential` | **yes** | — |
-| `D_exists_unique_preimage` | **yes** | — |
-| `inverse_approx_error` | **yes** | — |
-| `D_injective_on_disk` | **yes** | — |
-| `principal_point_conversion_iff` | **yes** | — |
-| `principal_point_conversion_necessary` | **yes** | — |
-| `radial_distortion_conversion` | **yes** | — |
-| `tangential_q1_conversion` | **yes** | — |
-| `tangential_q2_conversion` | **yes** | — |
-| `whole_tangential_field_iff` | **yes** | — |
-| `tangential_q1_conversion_physical` | **yes** | — |
-| `decodeSample_transforms_sound` | **yes** | — |
-| `decodeSample_protocol_sound` | **yes** | — |
-| `decodeSample_lens_encoders_sound` | **yes** | — |
-| `encodeVersionDigit_roundtrip` | no | native_decide (Lean.ofReduceBool), 10 ground-term axioms |
-| `encodeVersionValue_roundtrip` | no | native_decide (Lean.ofReduceBool), 10 ground-term axioms |
-| `encodeProtocol_roundtrip` | no | native_decide (Lean.ofReduceBool), 10 ground-term axioms |
-| `encodeSample_roundtrip` | no | native_decide (Lean.ofReduceBool), 10 ground-term axioms |
-| `sampleNormalize_idempotent` | no | native_decide (Lean.ofReduceBool), 10 ground-term axioms |
-| `sampleNormalize_encodeSample` | no | native_decide (Lean.ofReduceBool), 10 ground-term axioms |
-| `normalization_under_wellFormed` | no | native_decide (Lean.ofReduceBool), 10 ground-term axioms |
-| `wellFormed_normalize_eq_encode` | **yes** | — |
-| `encodedSample_stable` | no | native_decide (Lean.ofReduceBool), 10 ground-term axioms |
+| `NormalizationTheorems::sampleNormalize_idempotent` | `opentrackio_parser/NormalizationTheorems.lean` | native_decide-derived, 10 ground-term axioms (source: `encodeVersionDigit_roundtrip`) |
+| `NormalizationTheorems::encodedSample_stable` | `opentrackio_parser/NormalizationTheorems.lean` | native_decide-derived, 10 ground-term axioms (source: `encodeVersionDigit_roundtrip`) |
+| `NormalizationTheorems::sampleNormalize_encodeSample` | `opentrackio_parser/NormalizationTheorems.lean` | native_decide-derived, 10 ground-term axioms (source: `encodeVersionDigit_roundtrip`) |
+| `NormalizationTheorems::normalization_under_wellFormed` | `opentrackio_parser/NormalizationTheorems.lean` | native_decide-derived, 10 ground-term axioms (source: `encodeVersionDigit_roundtrip`) |
+| `SampleEncoder::encodeSample_roundtrip` | `opentrackio_parser/SampleEncoder.lean` | native_decide-derived, 10 ground-term axioms (source: `encodeVersionDigit_roundtrip`) |
+| `VersionEncoder::encodeVersionDigit_roundtrip` | `opentrackio_parser/VersionEncoder.lean` | native_decide-derived, 10 ground-term axioms (source: `encodeVersionDigit_roundtrip`) |
+| `VersionEncoder::encodeVersionValue_roundtrip` | `opentrackio_parser/VersionEncoder.lean` | native_decide-derived, 10 ground-term axioms (source: `encodeVersionDigit_roundtrip`) |
+| `VersionEncoder::encodeProtocol_roundtrip` | `opentrackio_parser/VersionEncoder.lean` | native_decide-derived, 10 ground-term axioms (source: `encodeVersionDigit_roundtrip`) |
 
-"Standard axioms only" means the declaration's transitive axiom set is exactly `{propext, Classical.choice, Quot.sound}` — Lean/Mathlib's three standard foundational axioms. Any other entry means `#print axioms` reported additional axioms, which for every case in this repository as of this generation means the `native_decide`-derived `Lean.ofReduceBool`-style ground-term axioms, propagated transitively from `encodeVersionDigit_roundtrip` (`VersionEncoder.lean`), the repository's one `native_decide` use.
+This is the complete set found by inspecting all 373 declarations directly — not a curated subset extrapolated via citation-graph search. It matches the 8-declaration set this script's `EXPECTED_NATIVE_DECIDE_DECLS` allowlist expects; any declaration outside that allowlist carrying an extension, or any allowlisted declaration carrying a *different* extension than expected, fails this script's `--check`/generation run (see `verify_axiom_results()`), rather than being silently included here.
 
-## Known omissions and limitations
+## Known limitations
 
-- This inventory's declaration counts cover the four areas listed above; it does not separately enumerate `MutationTestsY.lean` or any other uncommitted/in-progress file (none existed at generation time).
-- The axiom-dependency table covers the curated `PRINCIPAL_THEOREMS` list in `scripts/generate_inventory.py`, not all 339 declarations. Extending it to every public declaration is possible (import every module, `#print axioms` every public name) but was not done here — see `audit/documentation/ENGINEERING_FOLLOWUP.md`.
-- Counting methodology limitations are documented in this script's module docstring; they were cross-checked against a manual audit and found exact at that time (see `audit/documentation/AUDIT_EVIDENCE.md`).
+- Declaration discovery (`discover_decls()`) is regex-based over source text. It has been cross-checked, for every declaration it finds, against the Lean elaborator's own environment metadata (module origin, exact kernel name including `private`-mangling and namespace qualification) during axiom inspection — a discovery mismatch (a regex-found name the elaborator cannot locate, or more than one elaborated candidate matching it) is a hard failure of this script, not a silently-dropped row. It could still miss a declaration written in a style this repository does not currently use, e.g. multiple declarations on one line, or a `theorem`/`lemma` keyword appearing inside a block comment or string literal that happens to start a line (none observed as of this writing).
+- `mutation_test_count()` and `lakefile_target_gap()` are intentionally narrow, single-purpose checks (one file; one TOML table) and are not derived from `discover_decls()`.
+- Axiom inspection now covers every declaration `discover_decls()` finds — public and private — rather than a hand-curated principal-theorem list. This closes the gap described in the pre-hardening revision of this file and in `audit/documentation/ENGINEERING_FOLLOWUP.md` item 8.
 
