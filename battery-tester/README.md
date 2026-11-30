@@ -6,19 +6,55 @@ Runs up to three adapters — Python, C++, and optionally a proof-backed Lean or
 
 ## What it demonstrates
 
-- Python and C++ agree on 17 of 18 comparison fields
-- The Python parser (`opentrackio_lib.py`) reads `lens.focalLength` instead of `lens.pinholeFocalLength` — a real key-name bug exposed by the harness. This divergence is reproducible against the upstream SMPTE repo at [`5861818`](https://github.com/SMPTE/ris-osvp-metadata-camdkit/commit/5861818760d50b9ba984cef4e7b99c025396f874) (the last commit before the fix). Clone from upstream `main` before [PR#210](https://github.com/SMPTE/ris-osvp-metadata-camdkit/pull/210) merges and the `DIVERGE` will appear.
-- The Lean adapter independently confirms the normative field name — its decoder is formally verified, so the key name is not a judgment call
-- The harness degrades gracefully when the C++ binary or Lean toolchain is not available
+- Python, C++, and the Lean oracle agree on all 18 comparison fields — re-verified
+  2026-11-30 against the pinned sibling commits recorded in `PINNED_REVISIONS.json`
+  (camdkit `dc56404`, opentrackio-cpp `2dda757`). See
+  `audit/DIFFERENTIAL_TESTING_HARDENING.md` for the full command transcript.
+- **Historical finding (resolved):** the Python parser (`opentrackio_lib.py`) once read
+  `lens.focalLength` instead of `lens.pinholeFocalLength` — a real key-name bug this
+  harness found and attributed unambiguously (the Lean oracle, independently verified
+  correct against the schema, confirmed the normative key name). Fixed upstream in
+  camdkit [PR#210](https://github.com/SMPTE/ris-osvp-metadata-camdkit/pull/210) (commit
+  `8ffe4d5`, 2026-05-21). The currently pinned camdkit commit (`dc56404`) is a descendant
+  of that fix and no longer exhibits it. To reproduce the historical divergence for
+  demonstration purposes, check out camdkit at `b7d4fadf4` (the parent of the fix) in a
+  disposable `git worktree` — **do not** modify the real sibling checkout to do this:
+  ```sh
+  git -C ../../ris-osvp-metadata-camdkit worktree add --detach /tmp/camdkit-prefix b7d4fadf4
+  # point python_adapter.py's sys.path at /tmp/camdkit-prefix instead, or run it directly
+  git -C ../../ris-osvp-metadata-camdkit worktree remove /tmp/camdkit-prefix
+  ```
+- The harness fails closed when the C++ binary, Lean toolchain, or a required Python
+  package is unavailable: `preflight.py` blocks a run before a report is written, and an
+  adapter that still fails mid-run reports a specific `Outcome` category (see "Fail-closed
+  adapter execution" below) rather than resolving fields to a bare `null`.
 
 ## What it does not do
 
 - CBOR or UDP input (JSON fixtures only)
 - Full schema field coverage (18 comparison fields from the intersection)
-- CI integration or machine-readable output
+- CI integration (workflow files are explicitly out of scope — see
+  `audit/documentation/ENGINEERING_FOLLOWUP.md` item 6)
 - Unit conversion (all values are raw from the JSON fixture)
+- A verified-compatible Python interpreter: camdkit's `pyproject.toml` declares
+  `requires-python = "==3.11.*"`; this harness has been run successfully under 3.15.0, but
+  that is an observed-to-work combination, not a verified one (`preflight.py` WARNs on
+  this; see `PINNED_REVISIONS.json`)
 
 ## Setup
+
+### Preflight (run this first)
+
+```sh
+python preflight.py --with-lean --generated
+```
+
+Checks Python interpreter version, required packages, both sibling repo
+checkouts (presence, commit match against `PINNED_REVISIONS.json`, dirty-tree
+warnings), the C++ binary, the Lean toolchain, and fixture presence — printing
+`[OK|WARN|FAIL]` per check. `run.py` always runs this first automatically and
+refuses to produce a report if any check `FAIL`s (see "Exit codes" below). Run
+it standalone for diagnostics without generating a report.
 
 ### Python dependencies
 
@@ -26,16 +62,23 @@ Runs up to three adapters — Python, C++, and optionally a proof-backed Lean or
 pip install -r requirements.txt
 ```
 
-(equivalently, `pip install cbor2 jsonschema hypothesis pytest`). On a system
-Python with PEP 668 externally-managed-environment protection, install into a
-virtualenv first (`python3 -m venv .venv && source .venv/bin/activate`) rather
-than passing `--break-system-packages`. If `cbor2` is missing, the Python
-adapter currently fails by resolving every field to `null` rather than raising
-a visible error — this looks like a mass implementation divergence in the
-report, not a missing dependency; see
-`audit/documentation/RECONCILED_FINDINGS.md` (DOC-006) and
-`audit/documentation/ENGINEERING_FOLLOWUP.md` for the adapter-robustness fix
-this should eventually get (not applied by this documentation pass).
+(equivalently, `pip install cbor2 jsonschema hypothesis pytest`). This covers
+`run.py`, both adapters, and `tests/` — **not** `generate_fixtures.py`, which
+needs the full camdkit package and a few more transitive dependencies; use
+`pip install -r requirements-fixtures.txt` for that instead (adds `pydantic`,
+`jsonref`, `ntplib`).
+
+On a system Python with PEP 668 externally-managed-environment protection,
+install into a virtualenv first (`python3 -m venv .venv && source
+.venv/bin/activate`) rather than passing `--break-system-packages`.
+
+If `cbor2` (or any adapter dependency) is missing, `python_adapter.py` now
+emits a `{"status": "error", "category": "DEPENDENCY_UNAVAILABLE", ...}`
+envelope on stdout and exits 1, rather than silently resolving every field to
+`null`. `run.py` surfaces this as every field for that fixture being
+`UNCOMPARABLE`, distinctly from a genuine semantic `DIVERGE` — see
+`audit/DIFFERENTIAL_TESTING_HARDENING.md` and
+`audit/documentation/ENGINEERING_FOLLOWUP.md` item 4 (resolved).
 
 ### Build — Mo-Sys C++ adapter (dump_sample)
 
@@ -66,7 +109,24 @@ python run.py --fixture complete_static_example
 python run.py
 ```
 
-Each run writes a dated sequential report file: `battery-tester-YYYY-MM-DD-N.txt`
+Each run writes a dated sequential pair of report files:
+`battery-tester-YYYY-MM-DD-N.txt` (human-readable) and
+`battery-tester-YYYY-MM-DD-N.json` (machine-readable; schema version 1 — see
+`report_schema.py`). The text report is rendered from the same structure
+written to the JSON report, not computed independently.
+
+### Exit codes
+
+| Code | Meaning | Condition |
+|---|---|---|
+| 0 | Clean success | Preflight OK/WARN, run completed, 0 DIVERGE and 0 UNCOMPARABLE |
+| 1 | Invalid CLI config | Bad arguments, `--fixture` names a nonexistent stem, or empty `--generated` corpus |
+| 2 | Unexpected divergence | Run completed but found DIVERGE and/or UNCOMPARABLE fields |
+| 3 | Infra/setup failure | Preflight FAILed — no fixtures were run, no report was written |
+| 4 | Incomplete run | A requested fixture file was missing mid-run |
+
+A nonzero exit never means "the harness found a bug" and "the harness couldn't
+run" are the same thing — codes 2 and 3/4 are deliberately distinct.
 
 ### With the Lean oracle
 
@@ -90,69 +150,113 @@ be built at least once from `opentrackio-proof/`:
 lake build
 ```
 
-The Lean adapter runs `lake env lean --run` for each fixture. This takes 2–5 seconds
-per fixture. If Lean is unavailable or fails, the harness continues and marks Lean
-fields as diverging — no crash.
+The Lean adapter runs `lake env lean --run` for each fixture. This takes a few seconds
+per fixture. If Lean is unavailable or fails, it reports a specific `Outcome` (e.g.
+`ADAPTER_INIT_FAILURE`, `TIMEOUT`) rather than crashing the harness — see "Fail-closed
+adapter execution" below.
 
 ## Generated corpus
 
 A parametric corpus of 76 fixtures can be generated to exercise the full value space of all 18 comparison fields — boundary values, mid-range values, and optional-field presence/absence combinations:
 
 ```sh
+# Requires requirements-fixtures.txt, not just requirements.txt (see Setup)
+pip install -r requirements-fixtures.txt
+
 # Generate fixtures (writes to fixtures/generated/, not committed to git)
 python generate_fixtures.py
 
-# Run both adapters against the full corpus
-python run.py --generated
+# Run all three adapters against the full corpus
+python run.py --generated --with-lean
 ```
 
 The generated corpus covers: translation ±100 m, rotation ±179.999°, 5 sample rates, all timecode boundary values, epoch 0 through realistic timestamps, 4 sensor resolutions, 6 focal lengths, and one fixture each where `sampleTimestamp`, `activeSensorResolution`, `serialNumber`, and `pinholeFocalLength` are absent.
 
+Each generation run writes `fixtures/generated/MANIFEST.json` recording the
+generator and camdkit commits used, fixture count, variant labels, and a
+generation timestamp (gitignored, like the fixtures themselves — see
+`generate_fixtures.py`). **Non-determinism caveat:** fixture *selection* is a
+fully deterministic, hand-authored list (no RNG) — but each fixture's
+`sample_id`/`source_id` is a freshly generated UUID on every run, so the raw
+fixture JSON bytes are not byte-identical across regenerations even though
+every compared field is. `report_schema.fixture_corpus_hash()` hashes only the
+18 comparison-relevant fields extracted from each fixture, not raw file bytes,
+for exactly this reason.
+
+## Fail-closed adapter execution
+
+Every adapter invocation is classified into one of the `Outcome` categories
+defined in `result_types.py` — `SUCCESS`, `DEPENDENCY_UNAVAILABLE`,
+`ADAPTER_INIT_FAILURE`, `INVALID_FIXTURE`, `ADAPTER_EXEC_FAILURE`, `TIMEOUT`,
+`MALFORMED_OUTPUT`, `EXPLICITLY_SKIPPED`, `COMPARISON_INFRA_FAILURE` — never
+collapsed to a bare `None`/`null`. The two Python-based adapters
+(`python_adapter.py`, `lean_adapter.py`) emit a one-line JSON envelope on
+stdout naming their own category on failure; the C++ adapter (an external
+binary we cannot modify) is classified by `run.py` from its exit code and
+stdout shape instead — a documented, permanent asymmetry.
+
+Field verdicts (`FieldVerdict` in `result_types.py`) follow from this: if any
+contributing adapter did not reach `SUCCESS` for a fixture, every field from
+that fixture is `UNCOMPARABLE` — not `DIVERGE`, not `MISSING`. `MISSING` is
+reserved for fields every successfully-run adapter explicitly reports as JSON
+`null`. This is the fix for the original defect: an adapter crash (e.g. a
+missing `cbor2`) and a field adapters genuinely agree is absent used to render
+identically; they no longer do.
+
 ## Property tests
 
-Hypothesis property tests verify the comparison logic invariants (PASS/DIVERGE/MISSING verdict rules, aggregate count correctness) without subprocesses:
+Hypothesis property tests verify the comparison logic invariants
+(PASS/DIVERGE/MISSING/UNCOMPARABLE verdict rules, NaN/Inf handling, aggregate
+count correctness) without subprocesses, plus mocked-subprocess regression
+tests for every `Outcome` category and one real-integration test:
 
 ```sh
-python -m pytest tests/test_properties.py -v
+python -m pytest tests/ -v -m "not slow"   # fast, mocked — no real subprocesses
+python -m pytest tests/ -v -m slow         # real adapters against complete_static_example
 ```
 
 ## Demo walkthrough
 
 **Flow 1 — single fixture table**
 ```
-python run.py --fixture complete_static_example
-```
-Open the report file. See 18 fields compared across both adapters.
-
-**Flow 2 — the divergence**
-Find the `lens.pinholeFocalLength` row:
-```
-lens.pinholeFocalLength    null    24.305    DIVERGE
-```
-Python returns `null` because `opentrackio_lib.py:get_focal_length()` reads `lens.focalLength`,
-which is not a key in the v1.0.1 schema. The C++ adapter correctly reads `lens.pinholeFocalLength`.
-
-**Flow 3 — three-way with Lean**
-```
 python run.py --fixture complete_static_example --with-lean
 ```
-The same divergence, now with a proof-backed third column:
+Open the report file. See all 18 fields agree (`PASS`) across all three adapters,
+including `lens.pinholeFocalLength`:
+```
+lens.pinholeFocalLength    24.305    24.305    24.305    PASS
+```
+
+**Flow 2 — the historical divergence (for demonstration only)**
+This no longer occurs against the pinned camdkit commit. To see it, check out camdkit
+at the pre-fix commit `b7d4fadf4` in a disposable worktree (see "What it demonstrates"
+above), point an adapter invocation at that checkout instead of the real one, and
+compare:
 ```
 lens.pinholeFocalLength    null    24.305    24.305    DIVERGE
 ```
-Lean reads `24.305` for the same reason C++ does — the normative key `pinholeFocalLength`
-is what the OpenTrackIO v1.0.1 schema specifies. The Lean decoder is formally verified:
-if it reads a different key, the roundtrip theorem would not hold. Python's `null` is
-not a verdict call by the harness; it is the measured output of an implementation
-reading the wrong field name.
+Python returned `null` because `opentrackio_lib.py:get_focal_length()` read
+`lens.focalLength`, which is not a key in the v1.0.1 schema. The C++ and Lean adapters
+correctly read `lens.pinholeFocalLength`; the Lean decoder is formally verified, so the
+normative key name is not a judgment call.
 
-**Flow 4 — aggregate**
+**Flow 3 — aggregate**
 ```
-python run.py
+python run.py --with-lean
 ```
-Four fixture tables plus an aggregate. The divergence appears in every fixture that contains
-`lens.pinholeFocalLength`. MISSING entries are expected for the "recommended" fixtures, which
-intentionally omit many fields.
+Four fixture tables plus an aggregate: `59 pass, 0 diverge, 13 missing, 0 uncomparable`
+(Python+C++) or the three-way equivalent with `--with-lean`. `MISSING` entries are
+expected for the "recommended" fixtures, which intentionally omit many fields.
+
+**Flow 4 — the full generated corpus**
+```sh
+pip install -r requirements-fixtures.txt
+python generate_fixtures.py
+python run.py --generated --with-lean
+```
+76 generated fixtures, three-way: `1362 pass, 0 diverge, 6 missing, 0 uncomparable`
+(re-confirmed 2026-11-30 against the pinned sibling commits — see
+`audit/DIFFERENTIAL_TESTING_HARDENING.md`).
 
 ## Lean adapter
 
@@ -212,4 +316,16 @@ from the camdkit test resources (which are v0.9.3 and rejected by the Mo-Sys lib
 | `transforms.Camera.translation.{x,y,z}` | Meters, float tolerance 1e-9 |
 | `transforms.Camera.rotation.{pan,tilt,roll}` | Degrees, float tolerance 1e-9 |
 | `lens.focusDistance` | Raw from JSON |
-| `lens.pinholeFocalLength` | **Expected DIVERGE** — Python reads wrong key ([PR#210](https://github.com/SMPTE/ris-osvp-metadata-camdkit/pull/210)) |
+| `lens.pinholeFocalLength` | Agrees (18/18, re-verified 2026-11-30). Historically diverged — Python read the wrong key — until camdkit [PR#210](https://github.com/SMPTE/ris-osvp-metadata-camdkit/pull/210) (commit `8ffe4d5`, 2026-05-21); the pinned commit (`dc56404`, see `PINNED_REVISIONS.json`) is a descendant of that fix |
+
+## Pinned revisions and reproducibility
+
+`PINNED_REVISIONS.json` records the exact sibling-repository commits (camdkit,
+opentrackio-cpp) and toolchain versions used to produce the "What it
+demonstrates" results above. It is hand-maintained and never auto-rewritten;
+`preflight.py` compares the live checkouts against it on every run and WARNs
+(does not silently accept or auto-correct) on drift. See
+`audit/DIFFERENTIAL_TESTING_HARDENING.md` for the full reproduction
+transcript, including how the historical 17/18 finding was independently
+re-confirmed via a disposable `git worktree` before concluding it no longer
+applies to the pinned commit.

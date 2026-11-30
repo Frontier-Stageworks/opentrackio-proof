@@ -40,10 +40,10 @@ See `system-assurance-map.md` for the full map. Summary:
 
 | Claim | Property Type | Evidence IDs | Current support |
 |---|---|---|---|
-| camdkit, opentrackio-cpp, and the Lean oracle agree on 18 comparison fields, over 4 canonical + 76 generated fixtures | Equivalence | EVID-001, EVID-002 | **Not current evidence of full 18-field agreement.** The last executed, dated run (2026-05-19, `battery-tester-2026-05-19-*.txt`) found 17 of 18 fields agreeing, with one attributed divergence (`lens.pinholeFocalLength`, a camdkit key-name bug). That bug was fixed upstream in camdkit commit `8ffe4d5` (2026-05-21) — *after* the last executed run — but the harness has not been re-run since, so full 18-field agreement is inferred from the fix landing, not independently reproduced. Also not a claim of universal agreement over all valid samples. |
+| camdkit, opentrackio-cpp, and the Lean oracle agree on 18 comparison fields, over 4 canonical + 76 generated fixtures | Equivalence | EVID-001, EVID-002 | **Current evidence: 18/18 field agreement, freshly reproduced.** Re-run 2026-11-30 against camdkit commit `dc56404c57...` (a confirmed descendant of the `pinholeFocalLength` fix, `8ffe4d5`) and opentrackio-cpp commit `2dda75759...` — both pinned in `battery-tester/PINNED_REVISIONS.json` — plus the Lean oracle: all three agree on all 18 comparison fields over both the 4 canonical fixtures (59 PASS, 0 DIVERGE, 13 expected MISSING) and the 76-fixture generated corpus (1362 PASS, 0 DIVERGE, 6 expected MISSING, 0 UNCOMPARABLE). See `evidence-matrix.md`'s updated EVID-001/EVID-002 and `audit/DIFFERENTIAL_TESTING_HARDENING.md` for the full command transcript. The historical 17/18 finding (2026-05-19, pre-fix camdkit) was independently re-reproduced in this same pass, in a disposable `git worktree` at the parent-of-fix commit `b7d4fadf4` (then discarded) to confirm the divergence's cause before concluding it no longer applies — this document is not asserting the bug never existed, only that it is fixed and the fix is now verified, not merely inferred. Still not a claim of universal agreement over all valid samples. |
 
 **Property being asserted:** the three implementations agree on these fields for arbitrary valid OpenTrackIO v1.0.1 samples.
-**Evidence produced:** 17 of 18 fields confirmed to agree over 80 specific fixtures (4 canonical + 76 parametric/boundary-targeted) as of the last executed run (2026-05-19); the 18th field's divergence was attributed to the camdkit `pinholeFocalLength` bug and fixed upstream five days later (`8ffe4d5`, 2026-05-21), but no subsequent run has confirmed 18-of-18 agreement post-fix. Not an exhaustive or randomly-fuzzed sample of the input space either way. See `evidence-matrix.md`'s EVID-001 execution-state field and `audit/documentation/ENGINEERING_FOLLOWUP.md` item 3 (unpinned sibling-repository revisions — this gap also means "the fix is present" cannot be mechanically confirmed against a specific camdkit commit without re-running the harness against that pinned commit).
+**Evidence produced:** 18 of 18 fields confirmed to agree over 80 specific fixtures (4 canonical + 76 parametric/boundary-targeted), re-run 2026-11-30 against the pinned camdkit (`dc56404`) and opentrackio-cpp (`2dda757`) commits recorded in `battery-tester/PINNED_REVISIONS.json`. The prior "17 of 18, not re-run" claim (2026-05-19) is superseded by this reproduction, not merely by the upstream fix landing — see `audit/DIFFERENTIAL_TESTING_HARDENING.md`. Not an exhaustive or randomly-fuzzed sample of the input space either way. See `evidence-matrix.md`'s EVID-001 execution-state field.
 
 | Dimension | Discharge |
 |---|---|
@@ -188,16 +188,24 @@ The user's stated goal for this effort includes TLA+ proofs. No state machine, s
 
 opentrackio-cpp's own correctness is assessed only through its black-box JSON-in/JSON-out behavior via `dump_sample`, by agreed-upon user decision (not a LID bootstrap gap being silently ignored). No claim in this document depends on opentrackio-cpp's internal code paths.
 
-## 6.8 Differential evidence is not reproduced against pinned sibling-repository revisions
+## 6.8 Differential evidence is now reproduced against pinned sibling-repository revisions (resolved 2026-11-30)
 
-`battery-tester`'s Python and C++ adapters import `ris-osvp-metadata-camdkit` and
-`opentrackio-cpp` from sibling checkouts by relative path, not a versioned or
-commit-pinned dependency (`audit/documentation/ENGINEERING_FOLLOWUP.md` item 3).
-No report in `battery-tester/` records which commit of either sibling repository
-produced it. This means "the camdkit `pinholeFocalLength` fix (`8ffe4d5`) is
-reflected in the current differential result" (§ 3.1, § 6.4) cannot be mechanically
-verified — the claim rests on commit dates, not on a report generated against a
-recorded, pinned sibling commit.
+`battery-tester`'s Python and C++ adapters still import `ris-osvp-metadata-camdkit` and
+`opentrackio-cpp` from sibling checkouts by relative path (this has not changed — pinning
+a *dependency resolution mechanism* is a larger, separate undertaking). What changed:
+`battery-tester/PINNED_REVISIONS.json` now records the exact commit of each sibling
+repository (`camdkit` at `dc56404c57...`, `opentrackio-cpp` at `2dda75759...`) that
+produced the differential result stated in § 3.1, `preflight.py` checks the live
+checkouts against this file on every run (warning, not silently accepting or
+auto-correcting, on drift), and `battery-tester`'s machine-readable JSON report
+(`report_schema.py`, schema version 1) embeds the actually-observed commit of each
+sibling in every run's output. "The camdkit `pinholeFocalLength` fix (`8ffe4d5`) is
+reflected in the current differential result" is therefore no longer an inference from
+commit dates — it was directly re-verified: the pinned camdkit commit was confirmed (via
+`git merge-base --is-ancestor`) to be a descendant of the fix commit, and the harness was
+actually re-run against it with a clean 18/18 result. See
+`audit/DIFFERENTIAL_TESTING_HARDENING.md` and
+`audit/documentation/ENGINEERING_FOLLOWUP.md` item 3 (resolved).
 
 # 7. Trusted Base
 
@@ -212,7 +220,7 @@ recorded, pinned sibling commit.
 
 - The published OpenCV→OpenTrackIO principal-point and distortion-coefficient conversion formulas are proved to be the unique values satisfying their own stated consistency condition, and 34 tested wrong variants are proved inconsistent or degenerate (§ 3.2 — formally proved, complete as scoped).
 - The full x-pixel and y-pixel pipelines are each proved to agree between OpenCV and OpenTrackIO under the stated conversions and aspect condition (§ 3.3 — formally proved for both dimensions; the joint 2D and pure-radial cases remain open).
-- camdkit, opentrackio-cpp, and the Lean oracle were differentially confirmed to agree on 17 of 18 named fields across 80 specific fixtures as of the last executed run (2026-05-19); the 18th field's divergence was found, attributed, and fixed upstream in camdkit five days later, but that fix has not itself been confirmed by re-running the harness (§ 3.1 — differentially supported over the exercised corpus as last run, not a universal claim and not a reproduced post-fix result).
+- camdkit, opentrackio-cpp, and the Lean oracle were differentially confirmed to agree on all 18 named fields across 80 specific fixtures, re-run 2026-11-30 against the pinned camdkit (`dc56404`) and opentrackio-cpp (`2dda757`) commits recorded in `battery-tester/PINNED_REVISIONS.json`; the historical 18th-field divergence (found, attributed, and fixed upstream in camdkit five days after the 2026-05-19 run) is resolved and the fix independently re-verified, not merely inferred from the fix landing (§ 3.1 — differentially supported over the exercised corpus as of this re-run, not a universal claim).
 - Two specification-level questions (SQ-CV-06, SQ-CV-07) remain genuinely open and are explicitly not resolved by anything in this document (§ 3.4, § 6.2) — neither should be treated as settled in either direction.
 - No claim in this document establishes end-to-end correctness from wire bytes to rendered pixel output, CI-enforced regression protection, or TLA+-backed temporal correctness (§ 6).
 

@@ -1,7 +1,7 @@
-# battery-tester Python adapter dependencies.
-# Mirrors the `pip install` line in battery-tester/README.md's "Setup" section;
-# added so the dependency is also pip-installable via a manifest file, and so a
-# clean virtualenv setup is one command instead of a line copied from prose.
+# battery-tester adapter + harness dependencies: run.py, adapters/, tests/,
+# preflight.py. Does NOT cover generate_fixtures.py — see
+# requirements-fixtures.txt for that (it needs camdkit's full model package,
+# not just the test-parser module this file supports).
 # cbor2 is required transitively: python_adapter.py imports opentrackio_lib.py
 # from the sibling ris-osvp-metadata-camdkit checkout, which imports cbor2 at
 # module scope even though this harness only exercises JSON fixtures.

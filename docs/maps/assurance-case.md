@@ -43,14 +43,16 @@ Risk/assumption treatment:
   none beyond the shared-specification risk noted in correctness-assurance.md § 4
         ↓
 Current support:
-  Not current evidence of full 18-field agreement. The last executed, dated
-  run (2026-05-19) found 17 of 18 fields agreeing, with one attributed
-  divergence (lens.pinholeFocalLength, a camdkit key-name bug) fixed upstream
-  in camdkit commit 8ffe4d5 (2026-05-21) — after that run, not re-verified by
-  it. Differentially supported over 80 exercised fixtures (4 canonical + 76
-  generated) as of that run; not a claim of universal agreement over all
-  valid samples. See correctness-assurance.md § 3.1 and evidence-matrix.md's
-  EVID-001 execution-state field.
+  18 of 18 fields confirmed to agree, re-run 2026-11-30 against pinned
+  camdkit (dc56404, a confirmed descendant of the lens.pinholeFocalLength
+  fix commit 8ffe4d5) and opentrackio-cpp (2dda757) commits, recorded in
+  battery-tester/PINNED_REVISIONS.json. The historical 17/18 finding
+  (2026-05-19) is superseded by this independent reproduction, not merely
+  inferred from the upstream fix landing. Differentially supported over all
+  80 exercised fixtures (4 canonical + 76 generated) in this re-run; not a
+  claim of universal agreement over all valid samples. See
+  correctness-assurance.md § 3.1, § 6.8, and evidence-matrix.md's EVID-001
+  execution-state field.
         ↓
 Residual gaps:
   - Description: no encode-side/full-roundtrip differential coverage for camdkit or opentrackio-cpp
@@ -74,7 +76,7 @@ Disposition / next action:
   Disposition: Approved
   Evidence summary: differentially supported (decode-side); not evidenced (encode/roundtrip)
   Layering assessment: independent layers (three distinct authors/orgs/languages, no shared decode code); shared risk limited to common schema text
-  Freshness: verified as of 2026-05-19
+  Freshness: verified as of 2026-11-30
   Correctness-assurance.md section: § 3.1
 ```
 

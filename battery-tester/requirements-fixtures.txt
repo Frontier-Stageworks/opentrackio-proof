@@ -1,0 +1,12 @@
+# Additional dependencies required only by generate_fixtures.py (not run.py,
+# the adapters, or tests/). Transitively imported by camdkit.model /
+# camdkit.compatibility when importing the full camdkit package (as opposed
+# to just the test-parser module requirements.txt supports).
+#
+# Confirmed by hitting ModuleNotFoundError for each in sequence against
+# camdkit commit dc56404 (2026-11-30) — see
+# audit/DIFFERENTIAL_TESTING_HARDENING.md.
+-r requirements.txt
+pydantic
+jsonref
+ntplib

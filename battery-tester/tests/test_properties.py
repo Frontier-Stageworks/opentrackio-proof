@@ -13,24 +13,36 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from hypothesis import given, settings
 from hypothesis import strategies as st
 
+from result_types import AdapterResult, FieldValue, Outcome
 from run import compare_values, compare_samples, COMPARISON_FIELDS, FLOAT_TOLERANCE
 
 
 # ── Helpers ───────────────────────────────────────────────────────────────────
 
 def _make_samples(py_val, cpp_val):
-    """Build a samples dict where every field has the given value per adapter.
-    Pass None for an adapter to simulate that adapter failing entirely."""
-    py  = {f: py_val  for f in COMPARISON_FIELDS} if py_val  is not None else None
-    cpp = {f: cpp_val for f in COMPARISON_FIELDS} if cpp_val is not None else None
-    return {"python": py, "cpp-mosys": cpp}
+    """Build an adapter-results dict where every field has the given value per
+    adapter. Pass None for an adapter to simulate that adapter failing to run
+    at all (modeled as Outcome.ADAPTER_INIT_FAILURE, not a bare null value —
+    see test_one_adapter_unavailable_all_uncomparable below for why this
+    distinction matters)."""
+
+    def _result(name, val):
+        if val is None:
+            return AdapterResult(name, Outcome.ADAPTER_INIT_FAILURE, fields={})
+        return AdapterResult(
+            name, Outcome.SUCCESS,
+            fields={f: FieldValue(present=True, value=val) for f in COMPARISON_FIELDS},
+        )
+
+    return {"python": _result("python", py_val), "cpp-mosys": _result("cpp-mosys", cpp_val)}
 
 
 def _count(comparisons):
     p = sum(1 for c in comparisons if c["verdict"] == "PASS")
     d = sum(1 for c in comparisons if c["verdict"] == "DIVERGE")
     m = sum(1 for c in comparisons if c["verdict"] == "MISSING")
-    return p, d, m
+    u = sum(1 for c in comparisons if c["verdict"] == "UNCOMPARABLE")
+    return p, d, m, u
 
 
 # ── compare_values invariants ─────────────────────────────────────────────────
@@ -130,10 +142,11 @@ _any_scalar = st.one_of(
 def test_identical_values_all_pass(v):
     """Any scalar type — int, float, or string — produces all PASS when both adapters agree."""
     comparisons = compare_samples(_make_samples(v, v))
-    p, d, m = _count(comparisons)
+    p, d, m, u = _count(comparisons)
     assert p == len(COMPARISON_FIELDS)
     assert d == 0
     assert m == 0
+    assert u == 0
 
 
 @given(
@@ -143,10 +156,11 @@ def test_identical_values_all_pass(v):
 def test_different_integers_all_diverge(a, b):
     if a != b:
         comparisons = compare_samples(_make_samples(a, b))
-        p, d, m = _count(comparisons)
+        p, d, m, u = _count(comparisons)
         assert p == 0
         assert d == len(COMPARISON_FIELDS)
         assert m == 0
+        assert u == 0
 
 
 @given(
@@ -158,27 +172,47 @@ def test_different_floats_outside_tolerance_all_diverge(a, b):
     from hypothesis import assume
     assume(abs(a - b) > FLOAT_TOLERANCE)
     comparisons = compare_samples(_make_samples(a, b))
-    p, d, m = _count(comparisons)
+    p, d, m, u = _count(comparisons)
     assert p == 0
     assert d == len(COMPARISON_FIELDS)
     assert m == 0
+    assert u == 0
 
 
-def test_one_null_adapter_all_diverge():
-    # Python succeeds, C++ adapter binary not found → all DIVERGE
+def test_one_adapter_unavailable_all_uncomparable():
+    """Python succeeds, C++ adapter fails to run at all -> every field is
+    UNCOMPARABLE, not DIVERGE.
+
+    Previously (pre-hardening) this asserted DIVERGE: compare_samples()
+    could not distinguish "an adapter crashed / wasn't available" from "the
+    adapters produced genuinely different values," collapsing both into the
+    same DIVERGE verdict. That conflation is exactly the defect this
+    hardening pass fixes (see audit/DIFFERENTIAL_TESTING_HARDENING.md) — an
+    infrastructure failure must never be reported the same way as a semantic
+    finding, so this test now encodes the corrected, distinguished behavior.
+    """
     comparisons = compare_samples(_make_samples(42, None))
-    p, d, m = _count(comparisons)
-    assert p == 0
-    assert d == len(COMPARISON_FIELDS)
-    assert m == 0
-
-
-def test_both_null_adapters_all_missing():
-    comparisons = compare_samples({"python": None, "cpp-mosys": None})
-    p, d, m = _count(comparisons)
+    p, d, m, u = _count(comparisons)
     assert p == 0
     assert d == 0
-    assert m == len(COMPARISON_FIELDS)
+    assert m == 0
+    assert u == len(COMPARISON_FIELDS)
+
+
+def test_both_adapters_unavailable_all_uncomparable():
+    """Previously asserted MISSING: the pre-hardening compare_samples() could
+    not distinguish "all adapters failed to run" from "all adapters agree
+    the field is absent," collapsing both to MISSING. This test now encodes
+    the corrected, distinguished behavior — both unavailable is UNCOMPARABLE,
+    and MISSING is reserved for adapters that ran successfully and explicitly
+    agreed a field is JSON null.
+    """
+    comparisons = compare_samples(_make_samples(None, None))
+    p, d, m, u = _count(comparisons)
+    assert p == 0
+    assert d == 0
+    assert m == 0
+    assert u == len(COMPARISON_FIELDS)
 
 
 # ── Aggregate sum invariant (CAPS-PROP-002) ───────────────────────────────────
@@ -195,8 +229,8 @@ def test_both_null_adapters_all_missing():
 )
 def test_verdict_counts_always_sum_to_total_fields(py_val, cpp_val):
     comparisons = compare_samples(_make_samples(py_val, cpp_val))
-    p, d, m = _count(comparisons)
-    assert p + d + m == len(COMPARISON_FIELDS)
+    p, d, m, u = _count(comparisons)
+    assert p + d + m + u == len(COMPARISON_FIELDS)
 
 
 @given(
@@ -212,7 +246,7 @@ def test_verdict_counts_always_sum_to_total_fields(py_val, cpp_val):
 def test_every_verdict_is_valid(py_val, cpp_val):
     comparisons = compare_samples(_make_samples(py_val, cpp_val))
     for c in comparisons:
-        assert c["verdict"] in ("PASS", "DIVERGE", "MISSING")
+        assert c["verdict"] in ("PASS", "DIVERGE", "MISSING", "UNCOMPARABLE", "UNSUPPORTED_FEATURE")
 
 
 @given(
@@ -222,14 +256,15 @@ def test_every_verdict_is_valid(py_val, cpp_val):
 @settings(max_examples=200)
 def test_aggregate_sum_across_multiple_fixtures(fixture_count, py_val):
     # Simulate running multiple fixtures with identical values → all PASS
-    total_p = total_d = total_m = 0
+    total_p = total_d = total_m = total_u = 0
     for _ in range(fixture_count):
         comparisons = compare_samples(_make_samples(py_val, py_val))
-        p, d, m = _count(comparisons)
+        p, d, m, u = _count(comparisons)
         total_p += p
         total_d += d
         total_m += m
-    assert total_p + total_d + total_m == fixture_count * len(COMPARISON_FIELDS)
+        total_u += u
+    assert total_p + total_d + total_m + total_u == fixture_count * len(COMPARISON_FIELDS)
     assert total_p == fixture_count * len(COMPARISON_FIELDS)
 
 
@@ -251,16 +286,16 @@ def test_aggregate_sum_mixed_pass_and_diverge(pass_count, diverge_count, agree_v
     assume(py_val != cpp_val)
     assume(pass_count + diverge_count > 0)
 
-    total_p = total_d = total_m = 0
+    total_p = total_d = total_m = total_u = 0
     for i in range(pass_count):
-        p, d, m = _count(compare_samples(_make_samples(agree_val, agree_val)))
-        total_p += p; total_d += d; total_m += m
+        p, d, m, u = _count(compare_samples(_make_samples(agree_val, agree_val)))
+        total_p += p; total_d += d; total_m += m; total_u += u
     for i in range(diverge_count):
-        p, d, m = _count(compare_samples(_make_samples(py_val, cpp_val)))
-        total_p += p; total_d += d; total_m += m
+        p, d, m, u = _count(compare_samples(_make_samples(py_val, cpp_val)))
+        total_p += p; total_d += d; total_m += m; total_u += u
 
     total_fixtures = pass_count + diverge_count
-    assert total_p + total_d + total_m == total_fixtures * len(COMPARISON_FIELDS)
+    assert total_p + total_d + total_m + total_u == total_fixtures * len(COMPARISON_FIELDS)
     assert total_p == pass_count * len(COMPARISON_FIELDS)
     assert total_d == diverge_count * len(COMPARISON_FIELDS)
     assert total_m == 0

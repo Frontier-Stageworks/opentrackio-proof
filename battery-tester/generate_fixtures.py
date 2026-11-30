@@ -6,18 +6,20 @@ Writes to fixtures/generated/. One-variable-at-a-time design: each fixture varie
 comparison field across boundary and mid-range values while holding all others at base.
 """
 
+import datetime
 import json
+import subprocess
 import sys
 import uuid
 from fractions import Fraction
 from pathlib import Path
 
 _HERE = Path(__file__).resolve().parent
-_CAMDKIT_SRC = _HERE.parents[1] / "ris-osvp-metadata-camdkit/src/main/python"
+_CAMDKIT_DIR = _HERE.parents[1] / "ris-osvp-metadata-camdkit"
+_CAMDKIT_SRC = _CAMDKIT_DIR / "src/main/python"
 sys.path.insert(0, str(_CAMDKIT_SRC))
 
 from camdkit.model import Clip, OPENTRACKIO_PROTOCOL_NAME, OPENTRACKIO_PROTOCOL_VERSION
-from camdkit.examples import _unwrap_clip_to_pseudo_frame
 from camdkit.transform_types import Vector3, Rotator3, Transform
 from camdkit.timing_types import Timecode, Timestamp, TimingMode
 from camdkit.numeric_types import StrictlyPositiveRational
@@ -125,7 +127,22 @@ def build_clip(p: dict) -> dict:
     if p["with_resolution"]:
         clip.active_sensor_resolution = Dimensions(width=res_w, height=res_h)
 
-    return _unwrap_clip_to_pseudo_frame(clip.to_json(0))
+    # camdkit's _unwrap_clip_to_pseudo_frame() free function (camdkit.examples)
+    # was replaced by the Clip.to_pseudo_frame_json() method (camdkit commit
+    # f9f9480, "Add to_pseudo_frame_json in clip (#204)"). Same semantics —
+    # unwrap a single-frame clip to pseudo-frame JSON — current public API.
+    return clip.to_pseudo_frame_json(0)
+
+
+def _git_head(path: Path):
+    try:
+        result = subprocess.run(
+            ["git", "-C", str(path), "rev-parse", "HEAD"],
+            capture_output=True, text=True, timeout=10,
+        )
+        return result.stdout.strip() if result.returncode == 0 else None
+    except (OSError, subprocess.TimeoutExpired):
+        return None
 
 
 def main():
@@ -134,6 +151,7 @@ def main():
         f.unlink()
 
     count = 0
+    labels = []
     for variant in VARIANTS:
         label = variant["label"]
         overrides = {k: v for k, v in variant.items() if k != "label"}
@@ -141,6 +159,30 @@ def main():
         data = build_clip(p)
         (OUTPUT_DIR / f"{label}.json").write_text(json.dumps(data, indent=2))
         count += 1
+        labels.append(label)
+
+    manifest = {
+        "generator_script": "generate_fixtures.py",
+        "generator_commit": _git_head(_HERE.parent),
+        "camdkit_commit": _git_head(_CAMDKIT_DIR),
+        "fixture_count": count,
+        "variant_labels": labels,
+        "seed": None,
+        "seed_note": (
+            "VARIANTS is a fully deterministic, hand-authored list — no RNG "
+            "drives variant selection or values, so 'seed' does not apply to "
+            "which fixtures are generated or their compared-field values. "
+            "However, build_clip() calls uuid.uuid4() for each fixture's "
+            "sample_id/source_id (required by camdkit's Clip model), so the "
+            "raw fixture JSON bytes are NOT byte-identical across repeated "
+            "generator runs even though every battery-tester comparison "
+            "field is. report_schema.fixture_corpus_hash() in battery-tester "
+            "hashes only the comparison-relevant fields for exactly this "
+            "reason, not raw file bytes."
+        ),
+        "generated_at": datetime.datetime.now(datetime.timezone.utc).isoformat(),
+    }
+    (OUTPUT_DIR / "MANIFEST.json").write_text(json.dumps(manifest, indent=2))
 
     print(f"Generated {count} fixtures → {OUTPUT_DIR}")
 

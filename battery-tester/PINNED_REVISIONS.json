@@ -1,0 +1,36 @@
+{
+  "schema_version": 1,
+  "recorded_date": "2026-11-30",
+  "recorded_by": "DIFFERENTIAL_TESTING_HARDENING pass (audit/DIFFERENTIAL_TESTING_HARDENING.md)",
+  "note": "Hand-maintained. preflight.py and report_schema.py read this file to compare against the sibling checkouts' actual HEAD; a mismatch is reported (WARN), never silently accepted or auto-corrected, and this file is never rewritten by any script. Update it deliberately when a sibling checkout is intentionally advanced, re-verifying the differential battery against the new commit first.",
+  "siblings": {
+    "camdkit": {
+      "path_relative_to_battery_tester": "../../ris-osvp-metadata-camdkit",
+      "repo_url": "https://github.com/SMPTE/ris-osvp-metadata-camdkit",
+      "expected_commit": "dc56404c573209ee0dd2c3bd0829625f79f0eef5",
+      "expected_branch": "main",
+      "verified_date": "2026-11-30",
+      "note": "Confirmed via 'git merge-base --is-ancestor 8ffe4d5240515580ed83d0e6fbb5e0441c7a9cf6 HEAD' to be a descendant of the lens.pinholeFocalLength key-name fix (PR #210, commit 8ffe4d5, 2026-05-21). get_focal_length() at this commit reads lens.pinholeFocalLength correctly."
+    },
+    "opentrackio-cpp": {
+      "path_relative_to_battery_tester": "../../opentrackio-cpp",
+      "repo_url": "https://github.com/rocketmark/opentrackio-cpp",
+      "upstream_url": "https://github.com/mosys/opentrackio-cpp",
+      "expected_commit": "2dda75759252f6adbe66c672228a19b80c02d8e3",
+      "expected_branch": "main",
+      "verified_date": "2026-11-30",
+      "note": "Mark's fork (origin=rocketmark, upstream=mosys); one local commit ('edits to support battery tester') on top of upstream mosys/main. build/tools/dump_sample/dump_sample must be built from this commit before running the harness."
+    }
+  },
+  "toolchain": {
+    "lean": {
+      "expected_version": "4.29.0",
+      "source": "lean-toolchain file, repository root"
+    },
+    "python_interpreter": {
+      "verified_running": "3.15.0",
+      "camdkit_declared_requirement": "==3.11.*",
+      "note": "Real, currently-unresolved mismatch: camdkit's pyproject.toml pins requires-python to 3.11.x. The battery-tester adapters have been observed to work correctly under 3.15.0 (confirmed by a full differential run, 2026-11-30), but this is an observed-to-work combination, not a verified-compatible one. preflight.py surfaces this as a WARNING, not a hard failure. See audit/documentation/ENGINEERING_FOLLOWUP.md item 9 for the deferred decision on whether to pin a 3.11 interpreter for the adapter subprocess specifically."
+    }
+  }
+}

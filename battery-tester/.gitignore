@@ -1,4 +1,7 @@
 fixtures/generated/
 battery-tester-*.txt
+battery-tester-*.json
 __pycache__/
 .hypothesis/
+.venv/
+.pytest_cache/

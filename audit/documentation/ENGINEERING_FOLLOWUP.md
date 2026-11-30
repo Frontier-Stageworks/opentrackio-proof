@@ -66,7 +66,7 @@ accurate and complete after this remediation.
 
 ---
 
-## 3. Unpinned dependencies: `ris-osvp-metadata-camdkit`, `opentrackio-cpp`
+## 3. Unpinned dependencies: `ris-osvp-metadata-camdkit`, `opentrackio-cpp` — RESOLVED 2026-11-30
 
 **Issue:** `battery-tester`'s Python adapter imports from a sibling checkout
 (`~/github/ris-osvp-metadata-camdkit`) by relative path, not a versioned package
@@ -82,9 +82,18 @@ task's operating constraints also exclude.
 differential result" has a fully specified starting point, not just "whatever commit
 happens to be checked out in the sibling directory."
 
+**Resolution:** Implemented in the differential-testing-infrastructure-hardening pass —
+see `audit/DIFFERENTIAL_TESTING_HARDENING.md`. New `battery-tester/PINNED_REVISIONS.json`
+records the exact commit of each sibling repository (camdkit `dc56404`, opentrackio-cpp
+`2dda757`), hand-maintained and never auto-rewritten. `battery-tester/preflight.py`
+checks the live checkouts against it on every run, warning (not silently accepting or
+auto-correcting) on drift, and `battery-tester/report_schema.py` embeds the
+actually-observed commits in every run's machine-readable JSON report. "Reproduce the
+differential result" now has a fully specified, machine-checked starting point.
+
 ---
 
-## 4. Battery-tester Python adapter: silent failure on import error
+## 4. Battery-tester Python adapter: silent failure on import error — RESOLVED 2026-11-30
 
 **Issue:** When `cbor2` (or any transitive import) is missing, `adapters/python_adapter.py`
 currently resolves every field to `null` rather than raising a visible, top-line error.
@@ -103,9 +112,17 @@ startup and exit with a clear, distinguishable "dependency missing" message (or 
 distinct report status, e.g. `ADAPTER_UNAVAILABLE`, rather than `DIVERGE` with all-null
 fields) before attempting to parse any fixture. Low-risk, localized change.
 
+**Resolution:** Implemented exactly as recommended, plus more — see
+`audit/DIFFERENTIAL_TESTING_HARDENING.md`. `python_adapter.py` and `lean_adapter.py` now
+catch `ImportError`/`ModuleNotFoundError` at the top of `main()` and emit a
+`{"status":"error","category":"DEPENDENCY_UNAVAILABLE",...}` JSON envelope (see
+`result_types.py`) instead of crashing with a bare traceback that `run.py` previously
+turned into a bare `None`. Verified directly: running `python_adapter.py` under a
+Python lacking `cbor2` now produces this clean envelope and exit 1, not a traceback.
+
 ---
 
-## 5. Differential-testing failure classification
+## 5. Differential-testing failure classification — RESOLVED 2026-11-30
 
 **Issue:** The battery-tester's report format does not currently distinguish between
 (a) a genuine field-level semantic divergence between two working implementations,
@@ -118,6 +135,16 @@ doesn't support. All three currently render as some flavor of "diverge" or "miss
 (`AGREE` / `DIVERGE` / `ADAPTER_UNAVAILABLE` / `UNSUPPORTED_FIXTURE`) in the report
 format, so a reader (or a future CI gate) can distinguish "found a real bug" from
 "the test didn't actually run."
+
+**Resolution:** Implemented with a richer vocabulary than originally proposed — see
+`audit/DIFFERENTIAL_TESTING_HARDENING.md`. `result_types.py`'s `Outcome` enum (9
+categories: `SUCCESS`, `DEPENDENCY_UNAVAILABLE`, `ADAPTER_INIT_FAILURE`,
+`INVALID_FIXTURE`, `ADAPTER_EXEC_FAILURE`, `TIMEOUT`, `MALFORMED_OUTPUT`,
+`EXPLICITLY_SKIPPED`, `COMPARISON_INFRA_FAILURE`) and `FieldVerdict` enum (`PASS`,
+`DIVERGE`, `MISSING`, `UNCOMPARABLE`, `UNSUPPORTED_FEATURE`) together distinguish
+exactly the cases this item named: a field is now `UNCOMPARABLE` (an adapter didn't
+reach `SUCCESS`) rather than `DIVERGE`/`MISSING`, and the specific `Outcome` category is
+carried into every report (text and the new machine-readable JSON).
 
 ---
 
@@ -196,3 +223,38 @@ across the full 373-declaration set and not merely the previously-curated 29, th
 exactly 8 declarations carry the `native_decide` extension and zero carry `sorryAx` —
 the same answer the manual citation-graph closure search (REC-001) found, now backed by
 exhaustive inspection rather than curation plus a grep-driven closure argument.
+
+---
+
+## 9. Residual gaps deliberately deferred by the differential-testing-infrastructure-hardening pass (2026-11-30)
+
+Items 3, 4, and 5 above were resolved by this pass (see
+`audit/DIFFERENTIAL_TESTING_HARDENING.md`). That pass also found and fixed a
+`generate_fixtures.py` breakage against the current camdkit revision, added a
+machine-readable result schema, preflight validation, and NaN/Inf-aware comparisons —
+none of which had an existing followup item, since they were discovered during the pass
+itself rather than disclosed by a prior audit. Three things were deliberately *not*
+done, and are recorded here so they don't silently fall off the radar:
+
+- **Python interpreter-version mismatch (camdkit declares `3.11.*`, this pass ran under
+  `3.15.0`).** `battery-tester/PINNED_REVISIONS.json` and `preflight.py` disclose this
+  every run (as a `WARN`, not a `FAIL`) but do not pin or test under 3.11 specifically.
+  Deciding whether to pin a second interpreter for the adapter subprocess — and whether
+  the C++/Lean adapters need any equivalent treatment — is deferred.
+- **No hermetic/sandboxed rebuild.** `PINNED_REVISIONS.json` records and checks what was
+  actually used (sibling commits, toolchain versions); it does not reproduce any of it
+  from a clean environment (no Nix/container pinning of the C++ toolchain,
+  `nlohmann-json`, or the Lean toolchain download). This was explicitly out of scope,
+  not merely skipped for time.
+- **Dependency resolution is still by relative sibling-directory path.** Pinning the
+  *commit* at that path (this pass's DTH-003) is not the same as pinning *how the path
+  itself is resolved* — a move to a proper package/vendoring mechanism for the sibling
+  repositories, if ever wanted, is a separate, larger change than anything attempted
+  here.
+
+**Why not fixed here:** all three are genuinely larger undertakings than the rest of
+this pass's scope (adapter/harness hardening, dependency pinning as a recorded fact,
+preflight validation, machine-readable evidence) and none of them were blocking the
+pass's actual acceptance criterion — every differential result produced by this pass
+traces to a known fixture corpus, known implementation revisions, a disclosed execution
+environment, and a successful comparison process, which is what was required.

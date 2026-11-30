@@ -119,7 +119,7 @@ Phase 4B artifact for the OpenTrackIO protocol assurance effort. Builds on Phase
 - **Direct-evidence method:** differential comparison
 - **Target:** production code (camdkit, opentrackio-cpp) + formal model (Lean oracle)
 - **Purpose:** property support; fault discrimination (found the `lens.pinholeFocalLength` bug)
-- **Execution state:** Exists: yes. Collected/discovered by runner: yes (`battery-tester/run.py`). Runnable: yes. Executed: yes (dated reports `battery-tester-2026-05-16-*.txt`, `battery-tester-2026-05-19-*.txt`). Passing: 17/18 fields agree; 1 expected DIVERGE (explained, upstream-fixed). Fresh: as of 2026-05-19. CI-enforced: no.
+- **Execution state:** Exists: yes. Collected/discovered by runner: yes (`battery-tester/run.py`). Runnable: yes. Executed: yes (dated reports `battery-tester-2026-05-16-*.txt`, `battery-tester-2026-05-19-*.txt`, and re-run 2026-11-30: `battery-tester-2026-11-30-1.{txt,json}`). Passing: 18/18 fields agree (59 PASS, 0 DIVERGE, 13 expected MISSING across the 4 canonical fixtures), re-confirmed 2026-11-30 against pinned camdkit `dc56404` / opentrackio-cpp `2dda757` (`battery-tester/PINNED_REVISIONS.json`). Fresh: as of 2026-11-30. CI-enforced: no.
 - **Oracle / decision criterion:** field-by-field equality/tolerance across the three adapters' outputs
 - **Oracle authority:** Lean adapter is backed by proved decoder-soundness/roundtrip theorems
 - **Oracle independence / shared-bug risk:** see `§ Differential-testing entries requiring extra scrutiny`
@@ -127,12 +127,12 @@ Phase 4B artifact for the OpenTrackIO protocol assurance effort. Builds on Phase
 - **Reference kind / provenance (differential):** Lean formal model, exercised via generated runner
 - **Reference authority basis:** theorem
 - **Reference independence / shared-bug assessment:** independent authorship/language/code, per above
-- **Reference freshness:** 2026-05-19
-- **Artifact / result:** `battery-tester/battery-tester-2026-05-16-{1,2,3}.txt`, `battery-tester-2026-05-19-{1,2}.txt`
-- **Freshness:** verified as of 2026-05-19
+- **Reference freshness:** 2026-11-30
+- **Artifact / result:** `battery-tester/battery-tester-2026-05-16-{1,2,3}.txt`, `battery-tester-2026-05-19-{1,2}.txt` (historical, 17/18), `battery-tester-2026-11-30-1.{txt,json}` (current, 18/18)
+- **Freshness:** verified as of 2026-11-30
 - **Important blind spot:** encode-side/roundtrip behavior of camdkit and opentrackio-cpp; fields outside the 18-field intersection; CBOR input
 - **Linked enforcement mechanisms:** none
-- **Meta-evidence:** harness's own verdict logic is property-tested (`tests/test_properties.py`), separate from this record (see EVID-002's note)
+- **Meta-evidence:** harness's own verdict logic is property-tested (`tests/test_properties.py`, `tests/test_run_adapter.py`), separate from this record (see EVID-002's note)
 - **Risk/assumption treatment:** none
 
 ### EVID-002: Generated-corpus 3-way differential run + harness property tests
@@ -142,7 +142,7 @@ Phase 4B artifact for the OpenTrackIO protocol assurance effort. Builds on Phase
 - **Direct-evidence method:** differential comparison (corpus) + property-based test (harness verdict logic)
 - **Target:** production code (camdkit, opentrackio-cpp) + formal model (Lean oracle); harness's own comparison logic
 - **Purpose:** property support (corpus); fault discrimination / gap confirmation (harness property tests validate PASS/DIVERGE/MISSING verdict correctness, not the protocol implementations themselves)
-- **Execution state:** Exists: yes. Collected/discovered by runner: yes (`generate_fixtures.py`, `run.py --generated`, `pytest tests/test_properties.py`). Runnable: yes. Executed: yes. Passing: yes (per README's documented behavior). Fresh: fixtures regenerated on demand, not committed to git. CI-enforced: no.
+- **Execution state:** Exists: yes. Collected/discovered by runner: yes (`generate_fixtures.py`, `run.py --generated --with-lean`, `pytest tests/`). Runnable: yes — **note:** `generate_fixtures.py` was found broken against the camdkit revision checked out during this 2026-11-30 pass (`ImportError: _unwrap_clip_to_pseudo_frame`, camdkit's API had moved to `Clip.to_pseudo_frame_json()`) and fixed as part of this hardening pass; see `audit/DIFFERENTIAL_TESTING_HARDENING.md`. Executed: yes, post-fix, 2026-11-30. Passing: 18/18 fields agree three-way (1362 PASS, 0 DIVERGE, 6 expected MISSING, 0 UNCOMPARABLE, across 76 fixtures). Fresh: fixtures regenerated on demand, not committed to git; this specific regeneration+run is dated 2026-11-30. CI-enforced: no.
 - **Oracle / decision criterion:** same as EVID-001, over 76 boundary/mid-range/optional-field-combination fixtures
 - **Oracle authority:** same as EVID-001
 - **Oracle independence / shared-bug risk:** same as EVID-001
@@ -150,10 +150,10 @@ Phase 4B artifact for the OpenTrackIO protocol assurance effort. Builds on Phase
 - **Reference kind / provenance (differential):** same as EVID-001
 - **Reference authority basis:** theorem
 - **Reference independence / shared-bug assessment:** same as EVID-001
-- **Reference freshness:** regenerated per-run, not version-pinned
-- **Artifact / result:** `battery-tester/generate_fixtures.py`, `fixtures/generated/*.json` (76 files), `tests/test_properties.py`
-- **Freshness:** current (regenerated on demand)
-- **Important blind spot:** same as EVID-001, plus: corpus is parametric/boundary-targeted, not randomly fuzzed — a bug reachable only by an unanticipated combination outside the designed parameter grid would not be caught
+- **Reference freshness:** regenerated per-run, not version-pinned; camdkit commit used for this specific generation is recorded in `fixtures/generated/MANIFEST.json`, written by the generator itself as of this pass
+- **Artifact / result:** `battery-tester/generate_fixtures.py`, `fixtures/generated/*.json` (76 files) + `MANIFEST.json`, `tests/test_properties.py`, `tests/test_run_adapter.py`, `battery-tester-2026-11-30-2.{txt,json}`
+- **Freshness:** verified as of 2026-11-30 (regenerated and re-run in this pass, not merely "current" by assertion)
+- **Important blind spot:** same as EVID-001, plus: corpus is parametric/boundary-targeted, not randomly fuzzed — a bug reachable only by an unanticipated combination outside the designed parameter grid would not be caught; fixture *selection* is deterministic but each fixture's `sample_id`/`source_id` is a fresh UUID per generation run, so a raw-byte corpus hash is not meaningful (see `MANIFEST.json`'s `seed_note`)
 - **Linked enforcement mechanisms:** none
 - **Meta-evidence:** `tests/test_properties.py` is itself the discrimination check for the harness's verdict logic (confirms PASS/DIVERGE/MISSING classification and aggregate counts are computed correctly) — this is meta-evidence about the test harness, not about the protocol implementations
 - **Risk/assumption treatment:** none
