@@ -149,3 +149,63 @@ witness (2), and a bounded universal inequality (3).
 None required by this capsule — the richer numerical illustration is
 `battery-tester/overscan_asymmetry_check/overscan_check.py`, already built
 and preserved separately (not duplicated here).
+
+## Theorems 4-6 (added as a second follow-up, per explicit user request)
+
+Everything proved so far (Theorems 1-3) is **x-component only**. OpenLensIO
+Eq (23)/(24)'s actual overscan factor combines *both* axes:
+`w_Ω = 2·max(maxX, (w/h)·maxY)`, `Ω = w_Ω/w`. This follow-up proves the
+exact aspect-ratio-preserving `Ω` for the *same* worked example already in
+the file (`k=(1,0,0,0,0,0)`, `p=0`, naive rectangle `[-2,2]×[-1,1]`
+i.e. `w=4,h=2`, correct/shifted rectangle `[-3,1]×[-1,1]`), now accounting
+for the y-axis.
+
+**Target values** (independently re-derived by hand before any Lean work,
+not merely asserted — see `docs/overscan-asymmetry-investigation.md` §11
+for the full derivation): `Ω_naive = 6`, `Ω_correct = 16.5`.
+
+```lean
+noncomputable def aspectPreservingOverscan (w h maxX maxY : ℝ) : ℝ :=
+  (2 * max maxX ((w / h) * maxY)) / w
+
+theorem naive_rectangle_axis_bounds :
+    let k : RadialCoefficients := ⟨1, 0, 0, 0, 0, 0⟩
+    let p : TangentialCoefficients := TangentialCoefficients.zero
+    ∀ (q : SensorPoint), |q.x| ≤ 2 → |q.y| ≤ 1 →
+      ∀ (hq : denominatorNonzero k (sensorRadius q)),
+        |(undistortPoint k p q hq).x| ≤ 12 ∧ |(undistortPoint k p q hq).y| ≤ 6 := ...
+
+theorem correct_rectangle_axis_bounds :
+    let k : RadialCoefficients := ⟨1, 0, 0, 0, 0, 0⟩
+    let p : TangentialCoefficients := TangentialCoefficients.zero
+    ∀ (q : SensorPoint), -3 ≤ q.x → q.x ≤ 1 → |q.y| ≤ 1 →
+      ∀ (hq : denominatorNonzero k (sensorRadius q)),
+        |(undistortPoint k p q hq).x| ≤ 33 ∧ |(undistortPoint k p q hq).y| ≤ 11 := ...
+
+theorem aspect_preserving_overscan_factors_exact :
+    let k : RadialCoefficients := ⟨1, 0, 0, 0, 0, 0⟩
+    let p : TangentialCoefficients := TangentialCoefficients.zero
+    let a : SensorPoint := ⟨2, 1⟩
+    let b : SensorPoint := ⟨-3, 1⟩
+    ∃ (ha : denominatorNonzero k (sensorRadius a)) (hb : denominatorNonzero k (sensorRadius b)),
+      |(undistortPoint k p a ha).x| = 12 ∧ |(undistortPoint k p a ha).y| = 6 ∧
+      |(undistortPoint k p b hb).x| = 33 ∧ |(undistortPoint k p b hb).y| = 11 ∧
+      aspectPreservingOverscan 4 2 12 6 = 6 ∧
+      aspectPreservingOverscan 4 2 33 11 = 16.5 := ...
+```
+
+`naive_rectangle_axis_bounds`'s x-half re-derives what
+`naive_domain_undercovers_entire_rectangle` already established internally
+(that proof's `≤12` bound was never exposed as a standalone, reusable
+fact); its y-half, and all of `correct_rectangle_axis_bounds`, are
+genuinely new. `aspect_preserving_overscan_factors_exact` reuses the exact
+same points `a=(2,1)`, `b=(-3,1)` as `naive_domain_undercovers_witness`
+(not restated independently), combining the already-proven x-values (12,
+33) with newly-proven y-values (6, 11) and the overscan-factor formula.
+
+**Scope boundary (explicit, per instruction not to broaden)**: fixed to
+this one `k,p` pair and these two specific rectangles — not a general
+`∀ k,p,w,h` theorem. No new numerical test harness was added; the existing
+`battery-tester/overscan_asymmetry_check/overscan_check.py` already
+illustrates the same Eq (23)/(24) formula at different (floating-point,
+richer) parameters.

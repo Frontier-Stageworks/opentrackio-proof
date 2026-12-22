@@ -61,3 +61,38 @@ tactic work — see `proof-run-log.md` for the actual implementation record.)
 
 (To be updated after implementation if any ambiguity pressure arises during
 tactic work for Theorem 3 — see `proof-run-log.md`.)
+
+## Follow-up: Theorems 4-6 (y-axis bounds + exact `Ω` corollary)
+
+7. **Should `naive_rectangle_axis_bounds`'s x-half re-derive the bound
+   from scratch, or should `naive_domain_undercovers_entire_rectangle` be
+   modified to expose its internal `≤12` fact for reuse?**
+   Re-derive from scratch, in the new theorem. Modifying Theorem 3 (even
+   just to extract an internal `have` into a reusable lemma) is explicitly
+   forbidden by this task's "preserve all existing theorems" instruction —
+   the small duplication of the x-half proof is the correct, lower-risk
+   choice over touching an already-accepted theorem.
+
+8. **Should the asymmetric correct-rectangle domain (`-3≤q.x≤1`) be
+   restated via a symmetric shifted variable (e.g. `q.x+1`, matching
+   `|q.x+1|≤2`) to reuse the exact same hint-term shape as the naive
+   rectangle's proof?**
+   Not pursued — stating the domain directly as `-3≤q.x∧q.x≤1` (matching
+   how the rectangle is already described in prose throughout the
+   investigation doc and in `naive_domain_undercovers_witness`'s choice of
+   `b=(-3,1)`) is clearer for a reader checking the statement against the
+   prose, even though it costs slightly different `nlinarith` hint terms
+   (`(q.x+3)*(1-q.x)≥0` instead of a reused `(2-q.x)*(2+q.x)≥0` shape).
+   Clarity of the statement was prioritized over tactic-proof symmetry.
+
+9. **Should `aspectPreservingOverscan` be stated with a `h≠0` hypothesis?**
+   Checked during drafting: not needed for this capsule's use — both
+   concrete invocations use `h=2≠0`, and no universal theorem over
+   arbitrary `h` is being stated (per the "do not broaden" instruction), so
+   there is no call site where `h=0` could arise. Division by zero would
+   silently give `0` for such a call under Lean's total division, which
+   would be a problem for a *general* theorem but is irrelevant here since
+   no such theorem is stated.
+
+(To be updated after implementation if any ambiguity pressure arises during
+tactic work for Theorems 4-6 — see `proof-run-log.md`.)

@@ -211,3 +211,142 @@ theorem naive_domain_undercovers_entire_rectangle :
     nlinarith [sq_nonneg (q.x - 2), sq_nonneg (q.x + 2), sq_nonneg (q.y - 1), sq_nonneg (q.y + 1),
       mul_nonneg (by linarith [hx'.1] : (0:ℝ) ≤ 2 + q.x) (by linarith [hx'.2] : (0:ℝ) ≤ 2 - q.x),
       mul_nonneg (by linarith [hy'.1] : (0:ℝ) ≤ 1 + q.y) (by linarith [hy'.2] : (0:ℝ) ≤ 1 - q.y)]
+
+/-─────────────────────────────────────────────────────────────────────────────
+  aspectPreservingOverscan -- Eq (23)/(24)
+
+  w_Omega = 2 * max(maxX, (w/h) * maxY), Omega = w_Omega / w -- the
+  aspect-ratio-preserving minimal overscan factor given known per-axis
+  maxima. Everything proved above (naive_domain_undercovers_witness,
+  naive_domain_undercovers_entire_rectangle) is x-component only; this and
+  the following three declarations account for the y-axis too, so the
+  actual Eq(23)/(24) factor can be computed exactly.
+─────────────────────────────────────────────────────────────────────────────-/
+
+noncomputable def aspectPreservingOverscan (w h maxX maxY : ℝ) : ℝ :=
+  (2 * max maxX ((w / h) * maxY)) / w
+
+/-─────────────────────────────────────────────────────────────────────────────
+  naive_rectangle_axis_bounds
+
+  Both axes, over the ENTIRE naive rectangle [-2,2]x[-1,1] (same rectangle
+  as naive_domain_undercovers_entire_rectangle): |undistortX| <= 12 and
+  |undistortY| <= 6 for every point in the rectangle, not merely its
+  corners. The x-half re-derives naive_domain_undercovers_entire_rectangle's
+  internal bound (never exposed there as a standalone fact); the y-half is
+  new, by the symmetric argument: f_Y(x,y)=(1+x^2+y^2)*y is increasing in
+  x^2 for fixed y (bigger x^2 -> bigger multiplier), maximized over
+  x in [-2,2] at |x|=2; then f_Y(2,y)=(5+y^2)*y has df_Y/dy=5+3y^2>0,
+  maximized at y=1: f_Y(2,1)=6 -- the SAME corner (2,1) that maximizes the
+  x-component.
+─────────────────────────────────────────────────────────────────────────────-/
+
+theorem naive_rectangle_axis_bounds :
+    let k : RadialCoefficients := ⟨1, 0, 0, 0, 0, 0⟩
+    let p : TangentialCoefficients := TangentialCoefficients.zero
+    ∀ (q : SensorPoint), |q.x| ≤ 2 → |q.y| ≤ 1 →
+      ∀ (hq : denominatorNonzero k (sensorRadius q)),
+        |(undistortPoint k p q hq).x| ≤ 12 ∧ |(undistortPoint k p q hq).y| ≤ 6 := by
+  intro k p q hx hy hq
+  have hrq : sensorRadius q ^ 2 = q.x ^ 2 + q.y ^ 2 := by
+    simp only [sensorRadius]
+    rw [Real.sq_sqrt (by positivity)]
+  have hx' := abs_le.mp hx
+  have hy' := abs_le.mp hy
+  simp only [k, p, undistortPoint, undistortX, undistortY, radialTerm, TangentialCoefficients.zero, hrq]
+  norm_num
+  constructor
+  · rw [abs_of_nonneg (by positivity : (0:ℝ) ≤ 1 + (q.x ^ 2 + q.y ^ 2))]
+    rcases abs_cases q.x with ⟨hqx, _⟩ | ⟨hqx, _⟩ <;> rw [hqx] <;>
+      nlinarith [sq_nonneg (q.x - 2), sq_nonneg (q.x + 2), sq_nonneg (q.y - 1), sq_nonneg (q.y + 1),
+        mul_nonneg (by linarith [hx'.1] : (0:ℝ) ≤ 2 + q.x) (by linarith [hx'.2] : (0:ℝ) ≤ 2 - q.x),
+        mul_nonneg (by linarith [hy'.1] : (0:ℝ) ≤ 1 + q.y) (by linarith [hy'.2] : (0:ℝ) ≤ 1 - q.y)]
+  · rw [abs_of_nonneg (by positivity : (0:ℝ) ≤ 1 + (q.x ^ 2 + q.y ^ 2))]
+    rcases abs_cases q.y with ⟨hqy, _⟩ | ⟨hqy, _⟩ <;> rw [hqy] <;>
+      nlinarith [sq_nonneg (q.x - 2), sq_nonneg (q.x + 2), sq_nonneg (q.y - 1), sq_nonneg (q.y + 1),
+        mul_nonneg (by linarith [hx'.1] : (0:ℝ) ≤ 2 + q.x) (by linarith [hx'.2] : (0:ℝ) ≤ 2 - q.x),
+        mul_nonneg (by linarith [hy'.1] : (0:ℝ) ≤ 1 + q.y) (by linarith [hy'.2] : (0:ℝ) ≤ 1 - q.y)]
+
+/-─────────────────────────────────────────────────────────────────────────────
+  correct_rectangle_axis_bounds
+
+  Both axes, over the ENTIRE correctly-shifted rectangle [-3,1]x[-1,1]
+  (same rectangle as naive_domain_undercovers_entire_rectangle's witness
+  `b`): |undistortX| <= 33 and |undistortY| <= 11 for every point. The
+  x-half's bound (33) matches naive_domain_undercovers_witness's already-
+  proven value at b exactly; the y-half (11) is new, by the symmetric
+  argument at the same corner (-3,1): f_Y(-3,y)=(10+y^2)*y has
+  df_Y/dy=10+3y^2>0, maximized at y=1: f_Y(-3,1)=11.
+─────────────────────────────────────────────────────────────────────────────-/
+
+theorem correct_rectangle_axis_bounds :
+    let k : RadialCoefficients := ⟨1, 0, 0, 0, 0, 0⟩
+    let p : TangentialCoefficients := TangentialCoefficients.zero
+    ∀ (q : SensorPoint), -3 ≤ q.x → q.x ≤ 1 → |q.y| ≤ 1 →
+      ∀ (hq : denominatorNonzero k (sensorRadius q)),
+        |(undistortPoint k p q hq).x| ≤ 33 ∧ |(undistortPoint k p q hq).y| ≤ 11 := by
+  intro k p q hx1 hx2 hy hq
+  have hrq : sensorRadius q ^ 2 = q.x ^ 2 + q.y ^ 2 := by
+    simp only [sensorRadius]
+    rw [Real.sq_sqrt (by positivity)]
+  have hy' := abs_le.mp hy
+  simp only [k, p, undistortPoint, undistortX, undistortY, radialTerm, TangentialCoefficients.zero, hrq]
+  norm_num
+  constructor
+  · rw [abs_of_nonneg (by positivity : (0:ℝ) ≤ 1 + (q.x ^ 2 + q.y ^ 2))]
+    rcases abs_cases q.x with ⟨hqx, _⟩ | ⟨hqx, _⟩ <;> rw [hqx] <;>
+      nlinarith [sq_nonneg (q.x - 1), sq_nonneg (q.x + 3), sq_nonneg (q.y - 1), sq_nonneg (q.y + 1),
+        mul_nonneg (by linarith : (0:ℝ) ≤ q.x + 3) (by linarith : (0:ℝ) ≤ 1 - q.x),
+        mul_nonneg (by linarith [hy'.1] : (0:ℝ) ≤ 1 + q.y) (by linarith [hy'.2] : (0:ℝ) ≤ 1 - q.y)]
+  · rw [abs_of_nonneg (by positivity : (0:ℝ) ≤ 1 + (q.x ^ 2 + q.y ^ 2))]
+    rcases abs_cases q.y with ⟨hqy, _⟩ | ⟨hqy, _⟩ <;> rw [hqy] <;>
+      nlinarith [sq_nonneg (q.x - 1), sq_nonneg (q.x + 3), sq_nonneg (q.y - 1), sq_nonneg (q.y + 1),
+        mul_nonneg (by linarith : (0:ℝ) ≤ q.x + 3) (by linarith : (0:ℝ) ≤ 1 - q.x),
+        mul_nonneg (by linarith [hy'.1] : (0:ℝ) ≤ 1 + q.y) (by linarith [hy'.2] : (0:ℝ) ≤ 1 - q.y)]
+
+/-─────────────────────────────────────────────────────────────────────────────
+  aspect_preserving_overscan_factors_exact
+
+  Combines the attainment of the above bounds at the two concrete points
+  already in this file (a=(2,1), the corner naive_domain_undercovers_witness
+  and naive_domain_undercovers_entire_rectangle already use; b=(-3,1),
+  likewise) with the Eq(23)/(24) formula to get the EXACT
+  aspect-ratio-preserving overscan factors for this worked example:
+  Omega_naive = 6, Omega_correct = 16.5. w=4, h=2 throughout (the sensor
+  dimensions implied by both rectangles, which are the same size, just
+  translated).
+─────────────────────────────────────────────────────────────────────────────-/
+
+theorem aspect_preserving_overscan_factors_exact :
+    let k : RadialCoefficients := ⟨1, 0, 0, 0, 0, 0⟩
+    let p : TangentialCoefficients := TangentialCoefficients.zero
+    let a : SensorPoint := ⟨2, 1⟩
+    let b : SensorPoint := ⟨-3, 1⟩
+    ∃ (ha : denominatorNonzero k (sensorRadius a)) (hb : denominatorNonzero k (sensorRadius b)),
+      |(undistortPoint k p a ha).x| = 12 ∧ |(undistortPoint k p a ha).y| = 6 ∧
+      |(undistortPoint k p b hb).x| = 33 ∧ |(undistortPoint k p b hb).y| = 11 ∧
+      aspectPreservingOverscan 4 2 12 6 = 6 ∧
+      aspectPreservingOverscan 4 2 33 11 = 16.5 := by
+  have ha : denominatorNonzero (⟨1, 0, 0, 0, 0, 0⟩ : RadialCoefficients)
+      (sensorRadius (⟨2, 1⟩ : SensorPoint)) := by simp [denominatorNonzero]
+  have hb : denominatorNonzero (⟨1, 0, 0, 0, 0, 0⟩ : RadialCoefficients)
+      (sensorRadius (⟨-3, 1⟩ : SensorPoint)) := by simp [denominatorNonzero]
+  refine ⟨ha, hb, ?_, ?_, ?_, ?_, ?_, ?_⟩
+  · have h5 : sensorRadius (⟨2, 1⟩ : SensorPoint) ^ 2 = 5 := by
+      simp only [sensorRadius]; rw [Real.sq_sqrt (by positivity)]; norm_num
+    simp only [undistortPoint, undistortX, radialTerm, TangentialCoefficients.zero]
+    rw [h5]; norm_num
+  · have h5 : sensorRadius (⟨2, 1⟩ : SensorPoint) ^ 2 = 5 := by
+      simp only [sensorRadius]; rw [Real.sq_sqrt (by positivity)]; norm_num
+    simp only [undistortPoint, undistortY, radialTerm, TangentialCoefficients.zero]
+    rw [h5]; norm_num
+  · have h10 : sensorRadius (⟨-3, 1⟩ : SensorPoint) ^ 2 = 10 := by
+      simp only [sensorRadius]; rw [Real.sq_sqrt (by positivity)]; norm_num
+    simp only [undistortPoint, undistortX, radialTerm, TangentialCoefficients.zero]
+    rw [h10]; norm_num
+  · have h10 : sensorRadius (⟨-3, 1⟩ : SensorPoint) ^ 2 = 10 := by
+      simp only [sensorRadius]; rw [Real.sq_sqrt (by positivity)]; norm_num
+    simp only [undistortPoint, undistortY, radialTerm, TangentialCoefficients.zero]
+    rw [h10]; norm_num
+  · simp only [aspectPreservingOverscan]; norm_num
+  · simp only [aspectPreservingOverscan]; norm_num

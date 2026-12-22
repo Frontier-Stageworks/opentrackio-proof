@@ -201,6 +201,12 @@ unnecessarily" — see the companion proof plan, §7, for what was
    audit/strengthening pass — see §10) — strengthens (2) from "exceeds
    every corner" to "exceeds every point of the entire rectangle,"
    universally quantified, not sampled.
+4. **`aspectPreservingOverscan`, `naive_rectangle_axis_bounds`,
+   `correct_rectangle_axis_bounds`, `aspect_preserving_overscan_factors_exact`**
+   (added in a second follow-up — see §11) — extend (1)-(3) from
+   x-component-only to the real, two-axis OpenLensIO overscan factor
+   (Eq 23/24), proving the exact values `Ω_naive=6`, `Ω_correct=16.5` for
+   this worked example.
 
 Finding (b) is **not** formalized as a separate theorem: it is a direct,
 low-content corollary of (a) (two provably-equal quantities scaled by
@@ -248,9 +254,11 @@ Quot.sound]`, the standard Mathlib set. Full verification record:
 - Finding (b)'s "`Ω` and `Ω'` can legitimately differ" and finding (c)'s
   undercoverage counterexample are both **numerical** (§5) at realistic
   parameter values, not formalized as general theorems over all `w,h,ΔC,
-  ΔP,k,p` — only the three scoped claims in §6 are machine-checked
+  ΔP,k,p` — only the scoped claims in §6 are machine-checked
   (updated: Theorem 3, §10, closes the gap between "exceeds one corner"
-  and "exceeds the whole rectangle," but still for the one fixed `k,p,b`
+  and "exceeds the whole rectangle," and the §11 corollary closes the gap
+  between "x-component only" and "the actual Eq(23)/(24) aspect-ratio
+  factor, both axes" — but all of this is still for the one fixed `k,p,b`
   reused from Theorem 2, not a fully general `∀ k,p` statement). A fully
   general formal statement of "the naive procedure undercovers whenever
   `ΔP≠0`, for every `k,p`" would require real-analysis sup/compactness
@@ -395,6 +403,104 @@ without correcting any prior overclaim.
   — all updated to include Theorem 3 alongside the original two.
 - `investigations/overscan_asymmetry/OverscanAsymmetry.lean` — now three
   theorems; the original two unchanged.
+- No change to `docs/specification-questions.md`'s `SQ-OL-02` status, no
+  change to any existing proof outside this capsule, no change to any
+  upstream/reference file.
+
+---
+
+## 11. Second follow-up: the exact aspect-ratio-preserving overscan factors (both axes)
+
+Everything in §6/§10 — `naive_domain_undercovers_witness` and its
+`entire_rectangle` strengthening — is **x-component only**. OpenLensIO's
+actual overscan factor, Eq (23)/(24), combines *both* axes:
+`w_Ω = 2·max(maxX, (w/h)·maxY)`, `Ω = w_Ω/w`. This third pass computes that
+real, two-axis quantity exactly, for the same worked example already in
+the capsule.
+
+### 11.1 Independent re-derivation (done before any Lean work)
+
+With `R(r)=1+x²+y²` (since `k1=1`, rest `0`) and `p=0` so
+`undistortX=R·x`, `undistortY=R·y`:
+
+**Naive rectangle `[-2,2]×[-1,1]` (`w=4,h=2`)**: `f_X(x,y)=(1+x²+y²)x` is
+strictly increasing in `x` for any fixed `y` (`∂f_X/∂x=1+3x²+y²>0`,
+already used in §10's Theorem 3), maximized over the whole rectangle at
+`x=2`; `f_X(2,y)=(5+y²)·2` is increasing in `y²`, maximized at `|y|=1`:
+`f_X(2,1)=12`. `f_Y(x,y)=(1+x²+y²)y` is increasing in `x²` for fixed `y`,
+maximized at `|x|=2`; `f_Y(2,y)=(5+y²)y` has `∂f_Y/∂y=5+3y²>0`, maximized
+at `y=1`: `f_Y(2,1)=6`. **Both components' maxima are attained
+simultaneously at the same corner `(2,1)`** — the same point as the
+existing witness `a`. `w_Ω = 2·max(12, (4/2)·6) = 2·max(12,12) = 24`,
+`Ω_naive = 24/4 = 6`.
+
+**Correct/shifted rectangle `[-3,1]×[-1,1]`** (same `w=4,h=2`, translated):
+`f_X` is still increasing in `x` everywhere, so over `x∈[-3,1]` the
+whole-rectangle maximum of `|f_X|` is at the endpoint with larger `|x|`,
+`x=-3`; `f_X(-3,y)=(10+y²)(-3)`, `|·|=(10+y²)·3`, maximized at `|y|=1`:
+`|f_X(-3,1)|=33` (matching the existing witness `b`'s already-proven
+value exactly). `f_Y(x,y)=(1+x²+y²)y` is increasing in `x²` for fixed `y`,
+and `x=-3` gives the larger `x²` within `[-3,1]` (`9` vs. `1`); `f_Y(-3,y)=
+(10+y²)y` has `∂f_Y/∂y=10+3y²>0`, maximized at `y=1`: `f_Y(-3,1)=11`.
+**Again, both maxima attained simultaneously, at `(-3,1)`** — the same
+point as `b`. `w_Ω = 2·max(33, (4/2)·11) = 2·max(33,22) = 66`,
+`Ω_correct = 66/4 = 16.5`.
+
+### 11.2 Machine-checked
+
+Four new declarations in
+`investigations/overscan_asymmetry/OverscanAsymmetry.lean` (Theorems 1-3
+untouched, confirmed via `git diff --stat`: `139 insertions(+), 0 deletions`):
+
+- `aspectPreservingOverscan w h maxX maxY` — Eq (23)/(24) as a Lean
+  definition.
+- `naive_rectangle_axis_bounds` — `∀ q` in the entire naive rectangle,
+  `|undistortX q|≤12 ∧ |undistortY q|≤6` (the x-half re-derives what
+  Theorem 3 established internally but never exposed as a standalone
+  fact; the y-half is new).
+- `correct_rectangle_axis_bounds` — the same, for the entire correctly-
+  shifted rectangle, `≤33 ∧ ≤11`.
+- `aspect_preserving_overscan_factors_exact` — combines exact attainment
+  at `a` and `b` (`=12,=6,=33,=11`) with the formula to conclude
+  `aspectPreservingOverscan 4 2 12 6 = 6` and
+  `aspectPreservingOverscan 4 2 33 11 = 16.5` exactly.
+
+Compiled clean in 2 explainable iterations (one tactic-mechanics fix —
+`intro` needs to name `let`-bound `k,p` explicitly, unlike the `refine`
+style the `∃`-headed theorems used; `docs/laps/overscan-asymmetry/proof-run-log.md`),
+standard Mathlib axioms only (`propext, Classical.choice, Quot.sound`), no
+`sorry`/`native_decide`. Full `lake build`: `8413` jobs, unchanged, no
+regressions.
+
+### 11.3 Precise guarantee now established
+
+Not merely "the naive domain's x-component undercovers" (§10's result) but
+the **actual OpenLensIO overscan factor** for this worked example: using
+the naive (unshifted) sampling domain where Appendix A.1's instructions
+are ambiguous, the computed factor is exactly `Ω_naive=6`; using the
+correctly `ΔP`-shifted domain, it is exactly `Ω_correct=16.5` — a factor of
+**2.75×** larger. Both values are exact rationals, not floating-point
+approximations, and both are proved to be the *true* aspect-ratio-preserving
+factors (not merely consistent with one sampled corner) because the
+underlying per-axis bounds hold over the *entire* rectangle, with
+attainment confirmed at a real point in each case.
+
+This closes the "x-component only" gap explicitly flagged in §9/§10 — the
+remaining, deliberately out-of-scope gap is genericity over `k,p` (this
+result is for the one fixed radial-only lens already used throughout the
+capsule), not genericity over sensor axes.
+
+### 11.4 Updated artifact index
+
+- `docs/laps/overscan-asymmetry/{proof-capsule,statement-audit,ambiguity-register,proof-plan,proof-run-log,proof-review}.md`
+  — all updated to include Theorems 4-6 alongside the original three.
+- `investigations/overscan_asymmetry/OverscanAsymmetry.lean` — now six
+  declarations (1 definition, 3 x-only theorems, 3 new both-axes
+  theorems); the original three theorems unchanged.
+- No new numerical test harness — per instruction not to broaden the
+  investigation, the existing `battery-tester/overscan_asymmetry_check/overscan_check.py`
+  (which already computes the same Eq 23/24 formula at different,
+  floating-point parameters) was not duplicated or extended for this round.
 - No change to `docs/specification-questions.md`'s `SQ-OL-02` status, no
   change to any existing proof outside this capsule, no change to any
   upstream/reference file.

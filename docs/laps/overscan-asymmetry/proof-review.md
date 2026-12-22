@@ -94,10 +94,62 @@ behavior, not merely assumed.
 - `lakefile.toml` **not** touched for Theorem 3 — the `OverscanAsymmetry`
   target was already registered.
 
+## Theorems 4-6 — `aspectPreservingOverscan`, `naive_rectangle_axis_bounds`, `correct_rectangle_axis_bounds`, `aspect_preserving_overscan_factors_exact`
+
+**Final statements**: see `investigations/overscan_asymmetry/OverscanAsymmetry.lean`.
+
+**Matches original intent?** Yes. Intent (per the second follow-up
+`laps-start` dispatch): extend the x-only work to the y-axis and compute
+the exact Eq (23)/(24) overscan factor for the existing worked example.
+The compiled theorems are exactly that — whole-rectangle bounds for both
+axes on both rectangles, then exact equalities `=12,=6,=33,=11` at the
+known points `a`, `b`, combined with the formula to give `=6` and `=16.5`
+exactly, matching the independently hand-derived target values supplied in
+the dispatch (cross-checked again in `statement-audit.md`'s arithmetic
+re-verification).
+
+**Helper lemma review**: no named helpers promoted — same Local-First
+rationale as Theorem 3; the per-theorem `have`s (`hrq`, `h5`, `h10`, etc.)
+have no reuse value beyond their own proof.
+
+**Tactic-mechanics note worth recording**: Attempt 1's failure (`intro`
+consuming `let`-bindings positionally, see `proof-run-log.md`) is a useful
+reminder for any future extension of this file: theorems whose statement
+opens with `let k := ...; let p := ...;` before a `∀`/`→` chain need those
+`let`s named explicitly in `intro`, whereas theorems opening with `∃`
+(like Theorems 2 and 3) can use `refine ⟨..., fun q ... => ?_⟩` without
+this issue, since `refine` unifies through `let`s transparently. Not a
+defect in the committed proof (fixed before the build was accepted) — a
+process note for consistency with the file's established patterns.
+
+**Diagnostics check**:
+- `lake build OverscanAsymmetry`: clean, no warnings, second attempt.
+- `lake build` (whole project): clean, `8413` jobs, unchanged.
+- `git diff --stat`: `139 insertions(+)`, `0 deletions` — confirms all
+  three prior theorems untouched.
+- No `sorry`, `admit`, or suppressed-warning directives.
+- Axiom check (all three new theorems): `[propext, Classical.choice, Quot.sound]`
+  only.
+
+## Scope confirmation (updated, Theorems 4-6)
+
+- No existing `.lean` file edited — all three prior theorems in this file,
+  and everything in `openlensio_semantics/*`, confirmed byte-for-byte
+  unchanged via `git diff --stat`.
+- `docs/specification-questions.md` not modified; SQ-OL-02 status still
+  unchanged.
+- No upstream/reference file modified.
+- `lakefile.toml` not touched — target already registered.
+- No new numerical test harness added (per instruction not to broaden the
+  investigation) — the existing `overscan_check.py` already illustrates
+  the same formula at different parameters.
+
 ## Verdict
 
-All three theorems accepted. Theorems 1 and 2 preserved exactly as
-originally proved; Theorem 3 added cleanly with 3 explainable tactic
-iterations (recorded in `proof-run-log.md`), no ambiguity pressure, matches
-intent, strengthens the capsule's evidentiary case, builds clean, scope
-respected.
+All six theorems accepted. Theorems 1-3 preserved exactly as originally
+proved; Theorems 4-6 added cleanly across 2 explainable iterations
+(recorded in `proof-run-log.md`), no ambiguity pressure beyond the
+documented tactic-mechanics note, matches intent exactly (including the
+independently-supplied target numeric values), builds clean, scope
+respected — no broadening beyond the requested exact corollary for the
+existing worked example.

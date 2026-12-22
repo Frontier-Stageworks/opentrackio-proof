@@ -104,3 +104,40 @@
   investigation doc's audit section, not by this theorem).
 
 **Verdict**: passes audit.
+
+## Theorems 4-6 — y-axis whole-rectangle bounds and the exact `Ω` corollary
+
+- **Weak statement?** No — `naive_rectangle_axis_bounds` and
+  `correct_rectangle_axis_bounds` are genuine `∀ q` statements over their
+  entire respective rectangles (not samples), matching the rigor already
+  established for the x-axis by Theorem 3. `aspect_preserving_overscan_factors_exact`
+  states exact equalities (`=`), not bounds — the strongest form possible.
+- **Proxy property?** No — the rectangles (`|q.x|≤2∧|q.y|≤1` and
+  `-3≤q.x≤1∧|q.y|≤1`) are the identical two rectangles already in use by
+  Theorems 2/3, and `a`, `b` are the identical two points.
+- **Vacuity?** No — each bound is attained with equality at a real point
+  (`a` or `b`), confirmed by `aspect_preserving_overscan_factors_exact`'s
+  own `=12`, `=6`, `=33`, `=11` conjuncts — these are not loose safety
+  margins, they are the true maxima (matching the independent hand
+  derivation in `docs/overscan-asymmetry-investigation.md` §11).
+- **Does `aspectPreservingOverscan 4 2 12 6 = 6` hold "for the wrong
+  reason"?** Checked: `(2 * max 12 ((4/2)*6)) / 4 = (2 * max 12 12)/4 = 24/4 = 6`
+  — `max 12 12 = 12` is not a degenerate/vacuous max (both arguments
+  happen to be genuinely equal here, `(4/2)*6=12=12`, confirmed by direct
+  computation, not an accidental artifact of the specific numbers chosen —
+  this equality of the two `max` arguments is exactly what the
+  hand-derivation predicts: both axes are simultaneously extremal at the
+  same corner for this particular `k,p`). Similarly
+  `aspectPreservingOverscan 4 2 33 11 = 16.5`:
+  `(2*max 33 (2*11))/4 = (2*max 33 22)/4 = 66/4 = 16.5`, where `max 33 22`
+  is a genuine (non-tied) max, `33` dominating, consistent with the
+  x-component's larger magnitude at this asymmetric rectangle.
+- **Over-strong hypotheses?** No — the domain hypotheses in the two bound
+  theorems are exactly the rectangles being characterized, not a narrower
+  restriction.
+- **Scope check**: fixed to the one `k,p` pair and two rectangles already
+  established — does not claim anything about other lenses, other sensor
+  dimensions, or a general `w,h` formula beyond evaluating it at these
+  specific numbers.
+
+**Verdict**: passes audit.

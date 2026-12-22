@@ -106,3 +106,50 @@ machinery disproportionate to the finding.
 **Scope note**: proves the bound for the fixed `k,p,b` reused from Theorem 2 — not a general theorem over all radial coefficients (see `ambiguity-register.md` item 5).
 
 **File placement**: same file (`investigations/overscan_asymmetry/OverscanAsymmetry.lean`), appended after `naive_domain_undercovers_witness`, not modifying it. No `lakefile.toml` change needed (target already registered).
+
+## Theorems 4-6 — y-axis bounds and exact overscan-factor corollary (second follow-up)
+
+**Goal shape**: a definition (`aspectPreservingOverscan`, Eq 23/24) plus
+two `∀`-bound theorems (x∧y, one per rectangle) plus one numeric corollary
+combining attainment at the known points with the formula.
+
+**Opening move**: for `naive_rectangle_axis_bounds` and
+`correct_rectangle_axis_bounds`, mirror `naive_domain_undercovers_entire_rectangle`'s
+exact proof shape (`refine ⟨by simp [denominatorNonzero], fun q hx hy hq => ?_⟩`
+style intro, `Real.sq_sqrt` to resolve `sensorRadius q^2` symbolically,
+`nlinarith` with box-constraint product hints for each of the two
+conjuncts). For `aspect_preserving_overscan_factors_exact`, reuse the exact
+`Real.sq_sqrt`-at-a-literal-point technique `naive_domain_undercovers_witness`
+already used for `a`'s and `b`'s x-values, extended to their y-values, then
+close the two `aspectPreservingOverscan ... = ...` conjuncts by unfolding
+the definition and `norm_num`.
+
+**Why it matches**: identical technique to already-accepted theorems in
+this file — no new proof strategy introduced, only a new domain (asymmetric
+rectangle) and a new target component (y instead of x).
+
+**Expected hard step**: the asymmetric correct-rectangle domain
+(`-3≤q.x≤1`) needs different `nlinarith` hint products than the symmetric
+naive-rectangle domain (`(q.x+3)*(1-q.x)≥0`, `(1-q.y)*(1+q.y)≥0` instead of
+`(2-q.x)*(2+q.x)≥0`) — expected to be a direct, mechanical adaptation, not a
+new proof idea.
+
+**Helper lemmas**: none promoted to the top level — same Local-First Rule
+rationale as Theorem 3.
+
+**Definitions to unfold**: `aspectPreservingOverscan` (new),
+`undistortPoint`, `undistortX`, `undistortY`, `radialTerm`, `sensorRadius`,
+`denominatorNonzero`, `TangentialCoefficients.zero` (all existing).
+
+**Automation budget**: `simp`/`norm_num` for domain obligations and
+`Real.sq_sqrt` rewrites; `nlinarith` with explicit hint terms for each
+bound conjunct; `norm_num` for the final numeral arithmetic
+(`aspectPreservingOverscan 4 2 12 6 = 6`, `aspectPreservingOverscan 4 2 33 11 = 16.5`).
+
+**Scope note**: fixed `k,p` and the two existing rectangles only — no
+general `∀ k,p,w,h` theorem, no sup/compactness machinery (see
+`ambiguity-register.md` items 7-9).
+
+**File placement**: same file, appended after
+`naive_domain_undercovers_entire_rectangle`, not modifying any existing
+content. No `lakefile.toml` change needed.
