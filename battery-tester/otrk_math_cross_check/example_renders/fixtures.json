@@ -1,0 +1,133 @@
+{
+  "schema_version": 1,
+  "upstream_pinned_commit": "cb7900ee47fa2af1b381a18018a9b8faeadfa017",
+  "historical_images_commit": "3b092ad",
+  "historical_images_date": "2025-06-26T08:22:42+02:00",
+  "note": "Cases 01-09 are upstream's own README examples (verbatim args, grep'd from reference/opentrackio/README.md -- see run.py). Cases 10-11 are this repository's own extensions, NOT from upstream, added to exercise nonzero tangential coefficients that no upstream example uses. coordinate_check points are run directly through the real lens::distort() (distort_point.cpp) and compared against lean_formula_port.py's transliteration of the proven openlensio_semantics theorems, at tight tolerance -- this is the only 'formally verified' layer here. image_check compares the full rendered image against the historical PNG (upstream cases) or is null (extension cases, which have no historical image to compare against); this layer also exercises rasterization/interpolation/anti-aliasing, none of which any proof in this repository covers, so it is reported separately and is informational/differential, not correctness evidence.",
+  "coordinate_tolerance": 1e-6,
+  "coordinate_check_points": [[2.0, 1.0], [-3.5, 1.2], [1.0, -2.0]],
+  "cases": [
+    {
+      "id": "01",
+      "source": "upstream",
+      "category": "checkerboard",
+      "args": ["out_file", "{out}"],
+      "description": "Default checkerboard, no distortion, no transform.",
+      "radial": null,
+      "tangential": null,
+      "image_check": {"historical": "01.png", "max_nonzero_px": 0, "max_abs_diff": 0,
+        "expected": "exact match -- no floating-point distortion/projection math is on this path at all"}
+    },
+    {
+      "id": "02",
+      "source": "upstream",
+      "category": "distortion_radial",
+      "args": ["out_file", "{out}", "radial", "-0.01", "0", "0", "0", "0", "0"],
+      "description": "Radial-only pincushion distortion (k1=-0.01). Tangential is zero (default) -- NOT a tangential-coverage example.",
+      "radial": [-0.01, 0, 0, 0, 0, 0],
+      "tangential": [0, 0],
+      "image_check": {"historical": "02.png", "max_nonzero_px": 250, "max_abs_diff": 1,
+        "expected": "sub-pixel rounding noise only, see findings doc section 3.1"}
+    },
+    {
+      "id": "03",
+      "source": "upstream",
+      "category": "distortion_radial",
+      "args": ["out_file", "{out}", "radial", "0.01", "0", "0", "0", "0", "0"],
+      "description": "Radial-only barrel distortion (k1=0.01). Tangential is zero (default) -- NOT a tangential-coverage example.",
+      "radial": [0.01, 0, 0, 0, 0, 0],
+      "tangential": [0, 0],
+      "image_check": {"historical": "03.png", "max_nonzero_px": 250, "max_abs_diff": 1,
+        "expected": "sub-pixel rounding noise only, see findings doc section 3.1"}
+    },
+    {
+      "id": "04",
+      "source": "upstream",
+      "category": "distortion_radial",
+      "args": ["out_file", "{out}", "radial", "0.01", "0", "0", "0", "0", "0", "overscan", "1.5"],
+      "description": "Same radial-only distortion as case 03, plus overscan=1.5. Overscan is a user-supplied scalar (SQ-OL-02, deferred); not covered by any proof.",
+      "radial": [0.01, 0, 0, 0, 0, 0],
+      "tangential": [0, 0],
+      "image_check": {"historical": "04.png", "max_nonzero_px": 300, "max_abs_diff": 1,
+        "expected": "sub-pixel rounding noise only, see findings doc section 3.1"}
+    },
+    {
+      "id": "05",
+      "source": "upstream",
+      "category": "distortion_radial",
+      "args": ["out_file", "{out}", "radial", "0.01", "0", "0", "0", "0", "0", "model", "u-d"],
+      "description": "Same radial-only coefficients as case 03, UD (forward) sampling direction instead of the default DU. Verified in main.cpp/lens.cpp that `model` selects only which per-pixel loop distort_image runs, not a different formula or coefficient interpretation -- so this is the same coordinate_check as case 03, not a different one.",
+      "radial": [0.01, 0, 0, 0, 0, 0],
+      "tangential": [0, 0],
+      "image_check": {"historical": "05.png", "max_nonzero_px": 250, "max_abs_diff": 1,
+        "expected": "sub-pixel rounding noise only, see findings doc section 3.1"}
+    },
+    {
+      "id": "06",
+      "source": "upstream",
+      "category": "distortion_radial",
+      "args": ["out_file", "{out}", "in_file", "{input_pgm}", "radial", "0.01", "0", "0", "0", "0", "0"],
+      "description": "Same radial-only distortion as case 03, applied to a real photographic input image via bilinear interpolation instead of the synthetic checkerboard. Bilinear sampling (image::get_pix_interpol) is not part of the OpenLensIO lens model and is not covered by any proof.",
+      "radial": [0.01, 0, 0, 0, 0, 0],
+      "tangential": [0, 0],
+      "image_check": {"historical": "06.png", "max_nonzero_px": 20000, "max_abs_diff": 1,
+        "expected": "sub-pixel rounding noise, higher percentage than other cases because photographic images have far more sub-pixel edges for a +/-1-level rounding flip to land on -- see findings doc section 3.1"}
+    },
+    {
+      "id": "07",
+      "source": "upstream",
+      "category": "pose_projection",
+      "args": ["out_file", "{out}", "transform", "0.5", "-2", "1", "0", "0", "0"],
+      "description": "3D pose (no rotation) + projection + floor-grid rasterization, no distortion. M1/M2/M7/M8 pipeline -- not covered by any proof in this repository.",
+      "radial": null,
+      "tangential": null,
+      "image_check": {"historical": "07.png", "max_nonzero_px": 50, "max_abs_diff": 1,
+        "expected": "sub-pixel rounding noise only, see findings doc section 3.1"}
+    },
+    {
+      "id": "08",
+      "source": "upstream",
+      "category": "pose_projection",
+      "args": ["out_file", "{out}", "transform", "0.5", "-2", "1", "0", "0", "0",
+               "cuboid", "1.5", "2.5", "0.7", "2.7", "0", "0.6"],
+      "description": "As case 07, plus a cuboid (triangle rasterization). M1/M2/M7/M8 pipeline -- not covered by any proof in this repository.",
+      "radial": null,
+      "tangential": null,
+      "image_check": {"historical": "08.png", "max_nonzero_px": 150, "max_abs_diff": 70,
+        "expected": "EXPECTED DISCREPANCY, not a regression: a localized ~68-pixel, up-to-64/255-level cluster at one anti-aliased cuboid-face edge (bbox approx (1164,744)-(1235,815)), traced to the rasterize() refactor between the historical commit and the pinned commit tipping an anti-aliasing coverage fraction across a near-50% knife-edge -- see findings doc section 3.2 for the full causal account. This tolerance is set from the measured result (110 nonzero px, max |delta|=64), not guessed."}
+    },
+    {
+      "id": "09",
+      "source": "upstream",
+      "category": "pose_projection",
+      "args": ["out_file", "{out}", "transform", "0.5", "-2", "1", "-10", "-30", "20",
+               "cuboid", "1.5", "2.5", "0.7", "2.7", "0", "0.6"],
+      "description": "As case 08, plus nonzero pan/tilt/roll (quaternion pose composition). M1/M2/M7/M8 pipeline -- not covered by any proof in this repository. Connects to, but does not reopen, the already-investigated quaternion Re/Im convention manuscript typo (docs/otrk-math-remaining-findings.md section 1).",
+      "radial": null,
+      "tangential": null,
+      "image_check": {"historical": "09.png", "max_nonzero_px": 900, "max_abs_diff": 1,
+        "expected": "sub-pixel rounding noise only, see findings doc section 3.1"}
+    },
+    {
+      "id": "10",
+      "source": "extension",
+      "category": "distortion_tangential",
+      "args": ["out_file", "{out}", "tangential", "0.02", "-0.01"],
+      "description": "THIS REPOSITORY'S OWN EXTENSION -- not from upstream's README/create_examples.sh. All radial coefficients zero (default); nonzero tangential only (p1=0.02, p2=-0.01). Added because none of upstream's nine examples exercises the tangential half of the Brown-Conrady formula.",
+      "radial": [0, 0, 0, 0, 0, 0],
+      "tangential": [0.02, -0.01],
+      "image_check": null
+    },
+    {
+      "id": "11",
+      "source": "extension",
+      "category": "distortion_combined",
+      "args": ["out_file", "{out}", "radial", "0.01", "0", "0", "0", "0", "0",
+               "tangential", "0.02", "-0.01"],
+      "description": "THIS REPOSITORY'S OWN EXTENSION -- not from upstream's README/create_examples.sh. Nonzero radial AND tangential coefficients together (the general case of the formula), which no upstream example exercises either.",
+      "radial": [0.01, 0, 0, 0, 0, 0],
+      "tangential": [0.02, -0.01],
+      "image_check": null
+    }
+  ]
+}

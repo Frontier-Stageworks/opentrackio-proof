@@ -118,6 +118,25 @@ convention and relative to the code (`algebra.h:444-449` uses `cos` for the real
 - Image I/O limited to uncompressed grayscale PGM (Netpbm); README suggests
   `pamarith -difference` for cross-implementation diffing.
 
+**Update:** these nine examples have since been reproduced from the pinned
+binary, registered as proper fixtures in a battery-tester-style runner
+(`battery-tester/otrk_math_cross_check/example_renders/run.py`, following
+the same convention as `opencv_cross_check/`/`semantic_oracle/`), and
+checked at two separate layers: a coordinate-level check of the real
+`lens::distort()` against the proven Lean distortion formula (tight
+tolerance, the only formally verified layer), and a full-image comparison
+against the historical committed PNGs (informational only). Eight of nine
+image comparisons match to within one gray level (sub-pixel
+floating-point rounding noise, not a behavioral change); one (case 08)
+shows a small, localized, but real discrepancy, explained there and given
+its own documented tolerance. Two further fixtures (10, 11), **not from
+upstream**, were added to exercise nonzero tangential coefficients, which
+none of the nine upstream examples does. See
+`docs/otrk-math-example-renders-cross-check.md` for the full writeup.
+That investigation also maps each case
+against existing Lean proofs (§5 below already covers the lens-distortion
+overlap; the new doc extends this case-by-case).
+
 **Example invocations** (README, each with a rendered PNG in `examples/`):
 ```
 otrk_math out_file 01.pgm                                              # checkerboard

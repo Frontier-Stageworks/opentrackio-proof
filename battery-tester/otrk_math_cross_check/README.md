@@ -25,6 +25,7 @@ manuscript, not the Mo-Sys/camdkit adapters those other directories use.
 | [`projectpoints_sweep/`](projectpoints_sweep/) | The same question, systematically: 80 cases (5 focal lengths × 2 tangential pairs × 2 radial sets × 4 off-axis points), ground truth from **real, compiled OpenCV** (`cv2.projectPoints`, not a reimplementation) vs. the real `lens.cpp`. | `docs/opencv-projectpoints-cross-check.md` | `SQ-CV-06` | same as above |
 | [`principal_point_numeric/`](principal_point_numeric/) | Does the `otrk_math` manuscript's principal-point formula match our corrected theorem, or the known-buggy one? | `docs/otrk-math-remaining-findings.md` §2 | *(none — not an open question; this confirms agreement)* | `opencv_opentrackio_proofs/PrincipalPointConversion.lean` (`principal_point_conversion_necessary`, `buggy_principal_point_conversion_inconsistent`); exact (not just numeric) version in `investigations/otrk_manuscript_cross_check/PrincipalPointIdentity.lean` |
 | [`quaternion_and_inverse_gap/`](quaternion_and_inverse_gap/) | Two independent checks against `algebra.h`/`lens.cpp`: (1) is the manuscript's quaternion sin/cos convention a typo, and (2) how large is `M4⁻¹`'s round-trip approximation gap? | `docs/otrk-math-remaining-findings.md` §1, §4 | §1: none (documentation-only, see finding). §4: `SQ-OL-07` | §1: none (explicitly out of scope, see plan). §4: none new — supports `docs/laps/nonconstructive-left-inverse/`'s existing scope |
+| [`example_renders/`](example_renders/) | **Registered runner** (`run.py`, same convention as `opencv_cross_check/` and `semantic_oracle/`). Reproduces all nine `reference/opentrackio/README.md` worked examples plus two of this repository's own tangential/combined extension fixtures (10, 11 — upstream's examples never pass a nonzero `tangential` argument). Two separate layers per fixture: a coordinate-level check (real `lens::distort()` vs. the proven Lean formula, tight tolerance — formally verified) and a full-image render comparison against the historical PNG (upstream fixtures only; rasterization/interpolation, informational, not correctness evidence). | `docs/otrk-math-example-renders-cross-check.md` | Touches `SQ-OL-02` (case 04, overscan) without changing its status | Cases 02–06, 10, 11: `openlensio_semantics/DistortionModel.lean` (`undistortX`/`undistortY`) — cases 02–06 exercise the radial term only (tangential is zero), 10–11 exercise the tangential and combined terms. Cases 01, 07–09 (checkerboard-only and 3D pose/projection/rasterization): none — new territory, see the findings doc §4 |
 
 ## Dependency versions and upstream commit
 
@@ -35,11 +36,18 @@ manuscript, not the Mo-Sys/camdkit adapters those other directories use.
   none of it is copied or reimplemented.
 - **C++ compiler**: any C++11 compiler (verified with Apple clang 21.0.0 /
   `clang-2100.5.3.3`, but nothing here is compiler-specific).
-- **Python** (only `projectpoints_sweep/` needs it): 3.9+ (verified with
-  3.15.0); pinned packages in `projectpoints_sweep/requirements.txt`
-  (`numpy==2.5.5`, `opencv-python-headless==5.1.0.95` — real, compiled
-  OpenCV via its Python bindings, not a Python reimplementation of its
-  distortion formula).
+- **Python** (`projectpoints_sweep/`, `example_renders/`): 3.9+ (verified
+  with 3.15.0). `projectpoints_sweep/` pins packages in its own
+  `requirements.txt` (`numpy==2.5.5`, `opencv-python-headless==5.1.0.95` —
+  real, compiled OpenCV via its Python bindings, not a Python
+  reimplementation of its distortion formula); `example_renders/` uses
+  only the Python stdlib.
+- **ImageMagick** (`example_renders/` only): any recent version (verified
+  with 7.1.2-35, Q16-HDRI) for PNG↔PGM conversion, substituting for netpbm
+  (`pngtopnm`/`ppmtopgm`/`pnmtopng`, which upstream's own
+  `create_examples.sh` uses and which isn't installed on the machine this
+  was developed on). All comparison arithmetic is plain Python over the
+  decoded raw bytes, not ImageMagick's own diff metrics.
 - **Lean / Lake**: only relevant to `principal_point_numeric/`'s companion
   Lean proof (`investigations/otrk_manuscript_cross_check/PrincipalPointIdentity.lean`),
   which uses this repository's own pinned toolchain (`lean-toolchain`,
@@ -54,7 +62,7 @@ diff against:
 
 ```sh
 cd battery-tester/otrk_math_cross_check
-for d in tangential_single_example projectpoints_sweep principal_point_numeric quaternion_and_inverse_gap; do
+for d in tangential_single_example projectpoints_sweep principal_point_numeric quaternion_and_inverse_gap example_renders; do
   echo "=== $d ==="
   ./"$d"/run.sh
 done

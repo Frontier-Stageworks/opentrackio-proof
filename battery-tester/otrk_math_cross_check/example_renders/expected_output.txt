@@ -1,0 +1,29 @@
+=== building otrk_math + distort_point (pinned reference/opentrackio) ===
+
+case source     category              coord   image     notes
+------------------------------------------------------------------------------------------
+01   upstream   checkerboard          -       MATCH     0px (0.0000%) max|d|=0 rmse=0.0000
+02   upstream   distortion_radial     PASS    OK*       136px (0.0066%) max|d|=1 rmse=0.0081
+03   upstream   distortion_radial     PASS    OK*       140px (0.0068%) max|d|=1 rmse=0.0082
+04   upstream   distortion_radial     PASS    OK*       234px (0.0113%) max|d|=1 rmse=0.0106
+05   upstream   distortion_radial     PASS    OK*       130px (0.0063%) max|d|=1 rmse=0.0079
+06   upstream   distortion_radial     PASS    OK*       19276px (0.9296%) max|d|=1 rmse=0.0964
+07   upstream   pose_projection       -       OK*       23px (0.0011%) max|d|=1 rmse=0.0033
+08   upstream   pose_projection       -       OK*       110px (0.0053%) max|d|=64 rmse=0.3597 [documented expected discrepancy, see fixtures.json]
+09   upstream   pose_projection       -       OK*       791px (0.0381%) max|d|=1 rmse=0.0195
+10   extension  distortion_tangential PASS    rendered  no historical image (extension fixture)
+11   extension  distortion_combined   PASS    rendered  no historical image (extension fixture)
+------------------------------------------------------------------------------------------
+
+Results by source (never merged):
+  upstream (9 fixtures):
+    coordinate checks (formally verified formula, tol=1e-06): 15/15 passed
+    image checks (rendering/rasterization, informational tolerance per fixture): 9/9 within documented tolerance
+  extension (2 fixtures):
+    coordinate checks (formally verified formula, tol=1e-06): 6/6 passed
+    image checks: n/a (no historical image to compare against -- rendered only)
+
+* 'OK*' = within documented tolerance but nonzero_px > 0 (sub-pixel rounding noise or, for case 08, the documented expected discrepancy) -- see docs/otrk-math-example-renders-cross-check.md.
+
+All coordinate checks passed; all image checks within documented tolerance.
+exit: 0
