@@ -1,0 +1,24 @@
+=== Eq(8)/(22) projection-matrix overscan (literal spec recipe) ===
+  max|eps_u.x|=20.814875  max|eps_u.y|=13.972019
+  w_Omega=41.916056  Omega=1.164335
+
+=== Eq(15) FOV overscan, CORRECT (sampled rectangle shifted by DP) ===
+  max|eps'_u.x|=24.814875  max|eps'_u.y|=16.472019
+  w_Omega'=49.629750  Omega'_correct=1.378604
+
+=== Eq(15) FOV overscan, NAIVE (sampled rectangle NOT shifted by DP) ===
+  max|eps'_u.x|=19.616400  max|eps'_u.y|=13.155600
+  w_Omega'=39.466800  Omega'_naive=1.096300
+
+Omega (projection-matrix)      = 1.164335
+Omega'_correct (FOV, shifted)  = 1.378604
+Omega'_naive (FOV, unshifted)  = 1.096300
+Omega vs Omega'_correct differ by 0.214269 (as the spec itself warns can happen -- not a bug)
+Omega'_naive vs Omega'_correct differ by 0.282304
+
+=== Coverage check: does Omega'_naive's render actually cover the ===
+=== CORRECT (DP-shifted) target region, or does it leave holes?   ===
+  Overscanned-at-Omega'_naive half-extents: (19.733400, 13.155600)
+  Points in the CORRECT target set falling OUTSIDE that render: 7175 / 40401
+  Maximum overshoot beyond the naive render's edge: 5.081475 mm
+  => Using Omega'_naive leaves genuine unfilled (black) pixels at the edge of the real sensor image -- a real coverage failure, not a benign Omega != Omega' difference.

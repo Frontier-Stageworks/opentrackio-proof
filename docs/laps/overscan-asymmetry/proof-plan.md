@@ -1,0 +1,86 @@
+# Proof Plan: `overscan-asymmetry`
+
+## Theorem 1 — `fov_overscan_literal_matches_self_consistent`
+
+**Goal shape**: equality of two `SensorPoint`-valued expressions, each
+built as `scaleSensorPoint (1/Ω') (undistortPoint k p <arg> h)` for
+definitionally-different but propositionally-equal `<arg>`.
+
+**Opening move**: `unfold fovOverscanCoord_literal fovOverscanCoord_selfConsistent`
+(or `simp only [...]`), exposing both sides as `scaleSensorPoint (1/Ω') (undistortPoint ...)`.
+
+**Why it matches**: identical outer-wrapper shape on both sides means the
+goal reduces to `congr 1` (match the `undistortPoint` arguments), at which
+point only the inner argument-equality is left to prove — exactly
+`fov_undistort_eq`'s own strategy minus its final add-back step.
+
+**Expected hard step**: none — the inner argument-equality is exactly
+`distortion_center_translation_commutes ε'_d ΔP ΔC`, already proven; the
+proof-irrelevance step across the two different (but propositionally
+equal) `h`/`h'` proofs needs the same local congruence helper
+`fov_undistort_eq` uses (reimplemented locally since it's `private`).
+
+**Helper lemmas**: one local, private `undistortPoint_congr'` — a 3-line
+restatement of `FovModel.lean`'s own private helper (`subst hε; rfl`),
+justified by Lean's privacy rules blocking reuse, not independent
+mathematical content.
+
+**Definitions to unfold**: `fovOverscanCoord_literal`,
+`fovOverscanCoord_selfConsistent`, `scaleSensorPoint` (only as far as
+needed for `congr` to isolate the `undistortPoint` subterms).
+
+**Automation budget**: `unfold`/`simp only` once, `congr 1` once or twice,
+`exact`/`rw` with `distortion_center_translation_commutes` once. No
+`ring`/`nlinarith`/`field_simp` expected (no raw arithmetic left after the
+congruence step — `distortion_center_translation_commutes` already
+supplies the needed `SensorPoint` equality).
+
+## Theorem 2 — `naive_domain_undercovers_witness`
+
+**Goal shape**: `∃ ha hb, |x-component of undistortPoint at a| < |x-component at b|`
+for fixed concrete `k, p, a, b`.
+
+**Opening move**: provide `ha, hb` directly (both via
+`by simp [denominatorNonzero]` — the denominator is literally `1` since
+`k.k2=k.k4=k.k6=0`, independent of `r`), then reduce the inequality goal by
+unfolding `undistortPoint`/`undistortX`/`radialTerm`/`sensorRadius` and
+computing both sides to concrete rationals.
+
+**Why it matches**: the only non-trivial step is resolving
+`(sensorRadius a)^2` and `(sensorRadius b)^2` to `5` and `10` respectively
+via `Real.sq_sqrt` (needs `0 ≤ a.x^2+a.y^2` etc., closed by `positivity` or
+`add_nonneg (sq_nonneg _) (sq_nonneg _)`); `k3=k5=0` means `(sensorRadius·)^4`
+and `^6` never need to be evaluated at all (their coefficients kill the
+terms regardless of value).
+
+**Expected hard step**: getting Lean to use `(sensorRadius a)^2 = 5` rather
+than leaving `Real.sqrt 5` unresolved inside `^2` — standard
+`Real.sq_sqrt`/`norm_num` interaction; if `simp`/`norm_num` alone don't
+close it, an explicit `rw [show (sensorRadius a) ^ 2 = 5 from ...]` step
+closes the gap.
+
+**Helper lemmas**: none beyond the standard Mathlib `Real.sq_sqrt`.
+
+**Definitions to unfold**: `undistortPoint`, `undistortX`, `radialTerm`,
+`sensorRadius`, `denominatorNonzero`, `TangentialCoefficients.zero`.
+
+**Automation budget**: `simp`/`norm_num` with the unfolded definitions and
+`Real.sq_sqrt` as simp lemmas; `decide` NOT used (real-number arithmetic,
+not decidable); no `native_decide`.
+
+**Scope note** (see `ambiguity-register.md` item 1): this proves existence
+of a concrete undercovering instance, not a universal theorem over all
+parameters — deliberately excluded to avoid real-analysis/compactness
+machinery disproportionate to the finding.
+
+## File and build placement
+
+- New file: `investigations/overscan_asymmetry/OverscanAsymmetry.lean`.
+- New `[[lean_lib]]` target `OverscanAsymmetry` in `lakefile.toml`,
+  `srcDir = "investigations/overscan_asymmetry"`, appended after the
+  existing targets (including `PrincipalPointIdentity`), with its name
+  appended to `defaultTargets`.
+- Imports: `FovModel` (which transitively brings in `ProjectionModel`,
+  `DeltaSemantics`, `DistortionModel`, `RadialPolynomial`, `LensSemantics`,
+  `CoordinateTypes`) — no other new imports needed.
+- Lean check command: `lake build OverscanAsymmetry`.

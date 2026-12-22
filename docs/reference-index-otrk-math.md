@@ -218,6 +218,15 @@ in `docs/tangential-units-cross-check.md` / `docs/opencv-projectpoints-cross-che
    existing deferral. See `docs/otrk-math-remaining-findings.md` §3 (status
    unchanged).
 
+   **Second follow-up (deeper investigation):** the apparent Eq(8)/Eq(15)
+   formula asymmetry is a notational artifact, not a mathematical
+   inconsistency (proved — see below); separately, a genuine, numerically
+   demonstrated ambiguity was found in Appendix A.1's overscan-computation
+   recipe for the FOV form, which can leave real, substantial unfilled
+   regions if misread. Two new standalone Lean theorems (still outside the
+   audited proof suite; `SQ-OL-02`'s status still unchanged). See
+   `docs/overscan-asymmetry-investigation.md`.
+
 4. **`M4⁻¹` is explicitly only an approximation of the inverse of `M4`** (tex
    L433-434, "there is no closed-form expression of the inverse"), and the manuscript
    notes `σ_D` and `σ_U` can therefore differ (tex L753-756). This is consistent with

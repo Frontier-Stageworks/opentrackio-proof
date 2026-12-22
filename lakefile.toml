@@ -18,7 +18,7 @@ defaultTargets = [
   "CoordinateTypes", "LensSemantics", "SemanticBridge", "RadialPolynomial",
   "DistortionModel", "DeltaSemantics", "ProjectionModel", "FovModel", "AngleOfView",
   "ShaderCoords", "ExecutableSemanticOracle", "InjectivityModel",
-  "PrincipalPointIdentity"
+  "PrincipalPointIdentity", "OverscanAsymmetry"
 ]
 # Every `[[lean_lib]]` target declared below MUST appear in this list. A target
 # registered but omitted here is silently excluded from plain `lake build` —
@@ -303,6 +303,10 @@ srcDir = "openlensio_semantics"
 [[lean_lib]]
 name = "PrincipalPointIdentity"
 srcDir = "investigations/otrk_manuscript_cross_check"
+
+[[lean_lib]]
+name = "OverscanAsymmetry"
+srcDir = "investigations/overscan_asymmetry"
 
 [[require]]
 name = "mathlib"

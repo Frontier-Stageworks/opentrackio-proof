@@ -30,6 +30,32 @@ with no explanation. No overscan theorems are attempted in this repository until
 asymmetry is resolved by the specification. Any formalization of overscan must first
 decide which form is normative.
 
+**Update:** a focused follow-up investigation
+(`docs/overscan-asymmetry-investigation.md`) found the described asymmetry
+is actually three separate questions with three separate answers. (a) Eq
+(15) as literally printed (unprimed `ε_d`, explicit `−ΔP`) is **not**
+mathematically inconsistent with Eq (10)'s own primed, no-`ΔP` convention —
+substituting Eq (13)'s `ε_d=ε'_d+ΔP` shows they compute the identical
+quantity; proved as `fov_overscan_literal_matches_self_consistent`
+(`investigations/overscan_asymmetry/OverscanAsymmetry.lean`, standalone,
+builds on but does not modify `DeltaSemantics.lean`'s
+`distortion_center_translation_commutes`). (b) `Ω` (projection-matrix) and
+`Ω'` (FOV) can legitimately differ even when both are computed correctly —
+this is intentional and already correctly caveated by the sentence
+immediately following Eq (15) in the spec, not an error. (c) Appendix A.1's
+instruction ("modifying the definition of `ε_u^i` in Equation (22)" for the
+FOV form) does not say whether the sampled rectangle must be shifted by
+`ΔP` when switching to `ε'_d`-space — getting this wrong (reusing the
+unshifted rectangle) is a genuine, demonstrated correctness bug, not a
+benign difference: a numerical sweep
+(`battery-tester/overscan_asymmetry_check/`) with nonzero `ΔP`, nonzero
+tangential distortion, and an asymmetric `w≠h` sensor shows `18%` of the
+real sensor's required coverage falling outside the naively-computed
+overscan region, by up to `5mm` on a `36mm`-wide sensor; a concrete rational
+witness is kernel-checked as `naive_domain_undercovers_witness` (same new
+file). None of this resolves which reading Appendix A.1 intends — that
+still requires the spec authors — so this question's status is unchanged.
+
 ### SQ-OL-03: Forward distortion inversion method
 **Status: open**
 

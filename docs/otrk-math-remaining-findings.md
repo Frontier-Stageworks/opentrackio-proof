@@ -167,6 +167,15 @@ attempted until the specification resolves this, and nothing here changes
 that calculus. This refined equation-level characterization is offered as
 context for whoever next revisits `SQ-OL-02`; its status is unchanged.
 
+**Update:** a later, deeper focused investigation picked this up again —
+independently derived the coverage conditions, found the Eq(8)/Eq(15)
+asymmetry is notational rather than mathematical (now a proved Lean
+theorem), and identified a genuine, numerically-demonstrated ambiguity in
+Appendix A.1's recipe for computing the FOV form's overscan factor. Two new
+standalone theorems were added (still outside the audited suite;
+`SQ-OL-02`'s status is still unchanged). See
+`docs/overscan-asymmetry-investigation.md`.
+
 ---
 
 ## 4. `M4⁻¹` approximate-inverse gap — quantified numerically
