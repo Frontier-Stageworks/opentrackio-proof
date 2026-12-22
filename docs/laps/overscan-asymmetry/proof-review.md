@@ -50,7 +50,54 @@ assume anything beyond what's stated, and resolves cleanly via
   `[[lean_lib]] name = "OverscanAsymmetry"` target and its `defaultTargets`
   entry.
 
+## Theorem 3 — `naive_domain_undercovers_entire_rectangle`
+
+**Final statement**: see `investigations/overscan_asymmetry/OverscanAsymmetry.lean`.
+
+**Matches original intent?** Yes. Intent (per the follow-up `laps-start`
+dispatch, itself derived from `audit-report.md` Finding 2): prove the
+witness `b` exceeds every point of the entire naive rectangle, not merely
+corner `a`. The compiled theorem is exactly that — `∀ q` with the rectangle
+membership hypotheses, strict inequality against the *same* `b` reused
+unmodified from Theorem 2.
+
+**Helper lemma review**: no named helpers promoted — `hrq`/`hrb` are local
+`have`s restating the same `Real.sq_sqrt` technique Theorem 2 already used,
+now applied symbolically; no reuse value beyond this one proof (per
+`ambiguity-register.md` item 6).
+
+**Proof-strength note**: the internal bound (`≤12` after simplification) is
+*tight*, not a loose safety margin — attained exactly at `q=a=(2,1)`,
+consistent with `audit-report.md` Finding 2's independent hand-derivation.
+This was verified by inspection of the `nlinarith` certificate's boundary
+behavior, not merely assumed.
+
+**Diagnostics check**:
+- `lake build OverscanAsymmetry`: clean, no warnings.
+- `lake build` (whole project): clean, `8413` jobs, unchanged from before
+  this addition.
+- `git diff --stat`: `48 insertions(+)`, `0 deletions` — confirms
+  `fov_overscan_literal_matches_self_consistent` and
+  `naive_domain_undercovers_witness` are untouched.
+- No `sorry`, `admit`, or suppressed-warning directives.
+- Axiom check: `[propext, Classical.choice, Quot.sound]` only.
+
+## Scope confirmation (updated)
+
+- No existing `.lean` file edited (`openlensio_semantics/*` untouched, and
+  — newly confirmed for this addition — `naive_domain_undercovers_witness`
+  and `fov_overscan_literal_matches_self_consistent` themselves also
+  untouched, byte-for-byte).
+- `docs/specification-questions.md` not modified; SQ-OL-02 status still
+  unchanged.
+- No upstream/reference file modified.
+- `lakefile.toml` **not** touched for Theorem 3 — the `OverscanAsymmetry`
+  target was already registered.
+
 ## Verdict
 
-Both theorems accepted. No proof churn, no ambiguity pressure, matches
-intent, passes audit, builds clean, scope respected.
+All three theorems accepted. Theorems 1 and 2 preserved exactly as
+originally proved; Theorem 3 added cleanly with 3 explainable tactic
+iterations (recorded in `proof-run-log.md`), no ambiguity pressure, matches
+intent, strengthens the capsule's evidentiary case, builds clean, scope
+respected.

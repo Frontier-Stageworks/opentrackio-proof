@@ -90,6 +90,37 @@ Theorem 1: `fovOverscanCoord_literal ... = fovOverscanCoord_selfConsistent ...`
 Theorem 2: existence of `ha, hb` making a strict magnitude inequality hold
 at the fixed concrete points.
 
+## Theorem 3 (added as a follow-up, per `laps-audit`'s Finding 2)
+
+**`naive_domain_undercovers_entire_rectangle`** — strengthens Theorem 2
+(without modifying it): the existing witness compared `b` against only one
+corner (`a=(2,1)`) of the naive rectangle. The audit
+(`docs/laps/overscan-asymmetry/audit-report.md`, Finding 2) independently
+re-derived, by hand, that `a` is in fact the *global maximum* of
+`|undistortX|` over the *entire* rectangle `[-2,2]×[-1,1]`
+(`f(x,y)=(1+x²+y²)x` has `∂f/∂x=1+3x²+y²>0` everywhere, so `f` is strictly
+increasing in `x` for any fixed `y`, hence maximized over the whole
+rectangle — not merely among corners — at `x=2`, and then increasing in
+`y²`, maximized at `|y|=1`). This theorem makes that fact itself
+machine-checked: **every** point `q` in the naive rectangle (universally
+quantified, not sampled) has strictly smaller `|undistortX|` than the
+witness `b`.
+
+```lean
+theorem naive_domain_undercovers_entire_rectangle :
+    let k : RadialCoefficients := ⟨1, 0, 0, 0, 0, 0⟩
+    let p : TangentialCoefficients := TangentialCoefficients.zero
+    let b : SensorPoint := ⟨-3, 1⟩
+    ∃ (hb : denominatorNonzero k (sensorRadius b)),
+      ∀ (q : SensorPoint), |q.x| ≤ 2 → |q.y| ≤ 1 →
+        ∀ (hq : denominatorNonzero k (sensorRadius q)),
+          |(undistortPoint k p q hq).x| < |(undistortPoint k p b hb).x| := ...
+```
+
+Reuses the exact same `k`, `p`, `b` as `naive_domain_undercovers_witness`
+(not restated independently) so the connection between the two theorems is
+direct, not coincidental.
+
 ## Definitions expected
 
 `scaleSensorPoint`, `fovOverscanCoord_literal`, `fovOverscanCoord_selfConsistent`
@@ -106,8 +137,12 @@ None beyond the above — everything else is reused, unmodified, from
 
 ## Theorem families expected
 
-Two independent theorems, not a family (different proof shapes: an
-algebraic congruence identity vs. a concrete numeric existence witness).
+Three theorems: the original two independent ones, plus Theorem 3 which
+directly strengthens Theorem 2 (shares its concrete data) — not a fully
+independent family member, but also not a helper internal to Theorem 2's
+own proof (Theorem 2 is not modified). Different proof shapes across the
+three: an algebraic congruence identity (1), a concrete numeric existence
+witness (2), and a bounded universal inequality (3).
 
 ## Executable/packaging artifacts expected
 

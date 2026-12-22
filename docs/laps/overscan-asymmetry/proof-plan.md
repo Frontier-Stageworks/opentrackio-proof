@@ -84,3 +84,25 @@ machinery disproportionate to the finding.
   `DeltaSemantics`, `DistortionModel`, `RadialPolynomial`, `LensSemantics`,
   `CoordinateTypes`) — no other new imports needed.
 - Lean check command: `lake build OverscanAsymmetry`.
+
+## Theorem 3 — `naive_domain_undercovers_entire_rectangle` (follow-up)
+
+**Goal shape**: `∃ hb, ∀ q, |q.x|≤2 → |q.y|≤1 → ∀ hq, |undistortX ... q hq| < |undistortX ... b hb|` — existence of `hb` plus a universal bound over the naive rectangle, strictly dominated by the fixed witness `b`.
+
+**Opening move**: `refine ⟨by simp [denominatorNonzero], fun q hx hy hq => ?_⟩` to discharge `hb` (identical to Theorem 2's `ha`/`hb` — denominator is literally `1` regardless of `r`) and introduce the universal variable `q` with its hypotheses.
+
+**Why it matches**: identical structure to Theorem 2's existence packaging, just with an additional `∀ q` layer before the final inequality — reuses exactly the same proof technique for the trivial domain obligation.
+
+**Expected hard step**: proving `|(1+q.x^2+q.y^2)*q.x| ≤ 12` for arbitrary `q` (not a concrete literal) with `|q.x|≤2, |q.y|≤1`. Two sub-steps:
+1. `(sensorRadius q)^2 = q.x^2+q.y^2` via `Real.sq_sqrt`, same technique as Theorem 2's `hra`/`hrb` but now symbolic in `q` rather than at a fixed point — expected to go through identically since `Real.sq_sqrt` doesn't care whether its argument is a literal or a variable, only that it's proved nonneg (`by positivity` works symbolically too).
+2. The bounded polynomial inequality itself — expected to close via `nlinarith` given the box-constraint hypotheses (`abs_le.mp hx`, `abs_le.mp hy`) as direct arguments, falling back to explicit product hints (`mul_nonneg`/`sq_nonneg` on `(2-q.x), (2+q.x), (1-q.y), (1+q.y)`) if `nlinarith` doesn't find the degree-3 certificate unaided.
+
+**Helper lemmas**: none promoted to the top level — the `≤12` bound is a local `have` inside this one theorem (see `ambiguity-register.md` item 6).
+
+**Definitions to unfold**: `undistortPoint`, `undistortX`, `radialTerm`, `sensorRadius`, `denominatorNonzero`, `TangentialCoefficients.zero` — identical unfold set to Theorem 2.
+
+**Automation budget**: `simp`/`norm_num` for the trivial domain obligation and the `Real.sq_sqrt` rewrite; `nlinarith` (with explicit hint terms if needed) for the bounded inequality; final combination with `b`'s already-known value (`33`, same computation as Theorem 2) via `linarith` or direct numeric comparison.
+
+**Scope note**: proves the bound for the fixed `k,p,b` reused from Theorem 2 — not a general theorem over all radial coefficients (see `ambiguity-register.md` item 5).
+
+**File placement**: same file (`investigations/overscan_asymmetry/OverscanAsymmetry.lean`), appended after `naive_domain_undercovers_witness`, not modifying it. No `lakefile.toml` change needed (target already registered).

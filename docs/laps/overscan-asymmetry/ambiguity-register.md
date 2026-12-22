@@ -41,3 +41,23 @@
 
 (To be updated after implementation if any ambiguity pressure arises during
 tactic work — see `proof-run-log.md` for the actual implementation record.)
+
+## Follow-up: Theorem 3 (`naive_domain_undercovers_entire_rectangle`)
+
+5. **Should the universal bound be generalized beyond the fixed `k=(1,0,0,0,0,0),
+   p=zero`, or beyond the specific rectangle `[-2,2]×[-1,1]`?**
+   Not pursued, by design — this follow-up is scoped by the `laps-audit`
+   that motivated it (Finding 2) to exactly strengthen the *existing*
+   witness's specific case, not to produce a fully general
+   `∀ k,p,w,h,...` theorem. A fully general version would need the same
+   real-analysis/compactness machinery item 1 (above) already excluded.
+
+6. **Should the bound constant (`12`) be stated as a separate named lemma,
+   reusable elsewhere?**
+   Considered and rejected: `12` is specific to this `k,p` pair and has no
+   independent reuse value elsewhere in the file or capsule — kept as a
+   local `have` inside the one theorem that needs it, per the Local-First
+   Rule, not promoted to a project-level lemma.
+
+(To be updated after implementation if any ambiguity pressure arises during
+tactic work for Theorem 3 — see `proof-run-log.md`.)

@@ -18,14 +18,18 @@ with different semantics.
   §4 for the independent derivation and determination).
 - **Specification question**: `SQ-OL-02` (status unchanged — still
   "deferred").
-- **Lean theorems**: two new, standalone theorems in
+- **Lean theorems**: three standalone theorems in
   `investigations/overscan_asymmetry/OverscanAsymmetry.lean` —
   `fov_overscan_literal_matches_self_consistent` (the general algebraic
-  fact behind why `Ω` vs `Ω'_correct` legitimately differ) and
+  fact behind why `Ω` vs `Ω'_correct` legitimately differ),
   `naive_domain_undercovers_witness` (an exact-rational companion witness
-  to this script's floating-point demonstration). LAPS capsule:
-  `docs/laps/overscan-asymmetry/`. Neither imports nor modifies
-  `openlensio_semantics/*`.
+  to this script's floating-point demonstration), and
+  `naive_domain_undercovers_entire_rectangle` (a follow-up strengthening:
+  the witness exceeds *every* point of the naive rectangle, not merely a
+  corner — added after a `laps-audit` independently confirmed the witness
+  corner is the rectangle's true maximum). LAPS capsule:
+  `docs/laps/overscan-asymmetry/` (includes `audit-report.md`). None of
+  these import or modify `openlensio_semantics/*`.
 
 ## Setup
 
@@ -42,13 +46,15 @@ sensor dimensions).
 |---|---|
 | `overscan_check.py` | Computes `Ω` (projection-matrix, Eq 8/22 literal), `Ω'_correct` (FOV, Appendix A.1 applied with the ΔP-shifted sampling domain), and `Ω'_naive` (FOV, Appendix A.1 applied with the UNSHIFTED domain — the plausible misreading); then checks whether rendering at `Ω'_naive` actually covers the correctly-computed target region |
 | `expected_output.txt` | Captured output, re-verified from this committed location |
-| `run.sh` | Runs it (no dependencies beyond `python3`) |
+| `overscan_check_deltaC_sweep.py` | Follow-up audit check: re-runs the same comparison at four nonzero `ΔC` values, confirming the `ΔC=0` simplification used above and in the Lean theorems is not cherry-picked to a special case |
+| `expected_output_deltaC_sweep.txt` | Captured output of the sweep |
+| `run.sh` | Runs both scripts (no dependencies beyond `python3`) |
 
 ## Running
 
 ```sh
 ./run.sh
-# or: python3 overscan_check.py
+# or individually: python3 overscan_check.py / python3 overscan_check_deltaC_sweep.py
 ```
 
 ## Expected result
@@ -60,3 +66,7 @@ target region (≈18%) fall outside the rendered frame, with a maximum
 overshoot of `5.08mm` (≈14% of the sensor width) — a real, substantial
 coverage failure, not a rounding-level discrepancy. See
 `expected_output.txt` for full numbers.
+
+The `ΔC` sweep confirms the same qualitative undercoverage holds at four
+different nonzero `ΔC` values (`(3,−1.5)`, `(10,5)`, `(−8,4)`, alongside the
+`(0,0)` baseline) — see `expected_output_deltaC_sweep.txt`.

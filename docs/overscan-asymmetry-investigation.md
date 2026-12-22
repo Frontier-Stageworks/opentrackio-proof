@@ -197,6 +197,10 @@ unnecessarily" — see the companion proof plan, §7, for what was
    kernel-checked proof that "just reuse the same rectangle" is
    mathematically unsound in general, not merely something the numerical
    sweep happened to show once.
+3. **`naive_domain_undercovers_entire_rectangle`** (added in a follow-up
+   audit/strengthening pass — see §10) — strengthens (2) from "exceeds
+   every corner" to "exceeds every point of the entire rectangle,"
+   universally quantified, not sampled.
 
 Finding (b) is **not** formalized as a separate theorem: it is a direct,
 low-content corollary of (a) (two provably-equal quantities scaled by
@@ -244,11 +248,14 @@ Quot.sound]`, the standard Mathlib set. Full verification record:
 - Finding (b)'s "`Ω` and `Ω'` can legitimately differ" and finding (c)'s
   undercoverage counterexample are both **numerical** (§5) at realistic
   parameter values, not formalized as general theorems over all `w,h,ΔC,
-  ΔP,k,p` — only the two scoped claims in §6 are machine-checked. A fully
+  ΔP,k,p` — only the three scoped claims in §6 are machine-checked
+  (updated: Theorem 3, §10, closes the gap between "exceeds one corner"
+  and "exceeds the whole rectangle," but still for the one fixed `k,p,b`
+  reused from Theorem 2, not a fully general `∀ k,p` statement). A fully
   general formal statement of "the naive procedure undercovers whenever
-  `ΔP≠0`" would require real-analysis sup/compactness machinery
-  disproportionate to what this investigation found necessary (see the
-  proof plan's exclusions).
+  `ΔP≠0`, for every `k,p`" would require real-analysis sup/compactness
+  machinery disproportionate to what this investigation found necessary
+  (see the proof plan's exclusions).
 - This investigation cannot determine **authorial intent** behind Eq (15)'s
   wording or Appendix A.1's phrasing — only what the equations, read
   literally, do and do not establish.
@@ -278,3 +285,116 @@ here):**
 These are suggestions for the spec authors' consideration, surfaced for
 completeness per the task's request — no specification file, upstream
 code, or specification-question status was changed by this investigation.
+
+---
+
+## 10. Follow-up: proof-strength audit, strengthening, and ΔC/ΔP verification
+
+A second pass, requested explicitly to (a) audit the two theorems above
+for vacuity/proof-strength, (b) strengthen `naive_domain_undercovers_witness`
+with a whole-rectangle guarantee, and (c) verify the treatment of `ΔC`/`ΔP`
+throughout, distinguishing the overscan coordinate equations from Appendix
+A.1's coverage computation.
+
+### 10.1 Audit (`laps-audit`, full report: `docs/laps/overscan-asymmetry/audit-report.md`)
+
+**Verdict: accepted with notes.** Both original theorems were independently
+re-checked, not merely re-read:
+
+- **Vacuity, Theorem 1**: empirically confirmed `distortion_center_translation_commutes`
+  is load-bearing, not decorative — attempting `rfl` directly on the
+  isolated `SensorPoint` argument-equality fails (`rfl` error reproduced in
+  the audit report), confirming the substitution step genuinely does work,
+  not just cite a lemma that happened not to be needed.
+- **Vacuity, Theorem 2**: the comparison point `a=(2,1)` was re-derived
+  independently (not re-trusted) to be the **true global maximum** of
+  `|undistortX|` over the entire naive rectangle, not merely the largest of
+  the four corners — `f(x,y)=(1+x²+y²)x` has `∂f/∂x=1+3x²+y²>0`
+  everywhere, so `f` is strictly increasing in `x` for any fixed `y`
+  (maximized at `x=2` over the *whole* rectangle), and `f(2,y)=(5+y²)·2` is
+  increasing in `y²` (maximized at `|y|=1`). This both confirms Theorem 2
+  is non-vacuous and de-risks the requested strengthening (the bound to be
+  proved is tight, not merely safe).
+- **ΔC/ΔP confound check**: re-derived independently (not re-trusted) that
+  Theorem 2's `ΔC=0` simplification does not hide a confound — see §10.3.
+
+No blocker or high-severity findings. One low-severity note (missing
+`metrics.md`, not required retroactively).
+
+### 10.2 Strengthening: `naive_domain_undercovers_entire_rectangle`
+
+New theorem (does not modify `naive_domain_undercovers_witness`, which is
+preserved exactly as before): for the *same* fixed `k,p,b` reused from
+Theorem 2, **every** point `q` with `|q.x|≤2, |q.y|≤1` (the entire naive
+rectangle, universally quantified — not corners, not a finite sample) has
+strictly smaller `|undistortX|` than `b`. Compiled clean in 3 explainable
+tactic iterations (`docs/laps/overscan-asymmetry/proof-run-log.md`),
+standard Mathlib axioms only, `git diff` confirms the two existing theorems
+are byte-for-byte unchanged (`48 insertions(+), 0 deletions`).
+
+**Precise guarantee now established**: not merely "the naive domain's
+corner undercovers one correctly-shifted point" (the original, weaker
+reading) but "**every** point of the naive domain — corner, edge, or
+interior — has strictly smaller required extent than the witness point,"
+i.e. no sampling strategy over the naive (unshifted) domain, however fine
+or however chosen, can reach the correctly-shifted domain's requirement at
+this point. This is the strongest finitary form of finding (c) available
+without full sup/compactness machinery (see §9's limitations for what
+remains unformalized: this is still one fixed `k,p`, not all possible lens
+coefficients).
+
+### 10.3 Verified: ΔC/ΔP treatment, overscan coordinate equations vs. Appendix A.1
+
+Two genuinely different roles for `ΔC`/`ΔP`, confirmed precisely rather
+than asserted:
+
+**In the overscan *coordinate* equations (Eq 15, Theorem 1's domain)**:
+both `ΔC` and `ΔP` appear symmetrically, as an explicit subtraction *inside*
+`U`'s argument, in both the literal and self-consistent forms — this is
+exactly what Theorem 1 is about, and nothing here was re-derived further
+(unchanged from §4(a)).
+
+**In Appendix A.1's *coverage computation* (Eq 21-24, Theorems 2/3's
+domain)**: re-verified against the primary PDF directly (not just the
+prior transcription) that the projection-matrix form's target set
+(Eq 22) carries a `+ΔC+ΔP` **add-back** after `U`, while the FOV form's
+analogous set (the correctly-adapted Eq 10) carries **only** a `+ΔC`
+add-back — `ΔP` never appears as an add-back in the FOV computation at
+all. `ΔP`'s *entire* role there is to determine **which rectangle** `ε'_d`
+ranges over (`Rect_d` vs. `Rect_d−ΔP`) — exactly what `naive_domain_undercovers_witness`
+and its strengthening test, with `ΔC` set to `0` throughout.
+
+Is the `ΔC=0` simplification legitimate, or does it hide a confound? Re-checked
+numerically in this follow-up (not reusing any prior script output) by
+running the full richer parameter sweep (`w≠h`, nonzero tangential,
+`ΔP=(4,−2.5)`) at four different nonzero `ΔC` values:
+
+```
+DC=(0.0, 0.0):  Omega_naive=1.0963  Omega_correct=1.3786  UNDERCOVERS
+DC=(3.0, -1.5): Omega_naive=1.1393  Omega_correct=1.4428  UNDERCOVERS
+DC=(10.0, 5.0): Omega_naive=1.2638  Omega_correct=1.5724  UNDERCOVERS
+DC=(-8.0, 4.0): Omega_naive=1.1627  Omega_correct=1.2990  UNDERCOVERS
+```
+
+The undercoverage finding is robust across every tested nonzero `ΔC` — the
+severity (gap between `Ω_naive` and `Ω_correct`) varies with `ΔC`, as
+expected (since `ΔC` re-centers `U`'s nonlinear argument, it is not a mere
+additive shift of the output — unlike the already-settled finding (b),
+where the same `ΔC`/`ΔP` act as a genuinely constant external shift), but
+the qualitative conclusion does not flip sign in any case tested. This is
+4 sample points, not a proof of invariance under all `ΔC` — consistent with
+what the investigation already claimed (`§5` explicitly labels `ΔC=(0,0)`
+as "isolates `ΔP`'s effect," a scoped simplification, never claimed to hold
+for arbitrary `ΔC` without qualification) — so this check adds confidence
+without correcting any prior overclaim.
+
+### 10.4 Updated artifact index
+
+- `docs/laps/overscan-asymmetry/audit-report.md` — the full audit.
+- `docs/laps/overscan-asymmetry/{proof-capsule,statement-audit,ambiguity-register,proof-plan,proof-run-log,proof-review}.md`
+  — all updated to include Theorem 3 alongside the original two.
+- `investigations/overscan_asymmetry/OverscanAsymmetry.lean` — now three
+  theorems; the original two unchanged.
+- No change to `docs/specification-questions.md`'s `SQ-OL-02` status, no
+  change to any existing proof outside this capsule, no change to any
+  upstream/reference file.

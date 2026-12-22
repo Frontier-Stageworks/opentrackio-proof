@@ -163,3 +163,51 @@ theorem naive_domain_undercovers_witness :
   simp only [undistortPoint, undistortX, radialTerm, TangentialCoefficients.zero]
   rw [hra, hrb]
   norm_num
+
+/-─────────────────────────────────────────────────────────────────────────────
+  naive_domain_undercovers_entire_rectangle
+
+  Strengthens naive_domain_undercovers_witness (NOT modified -- preserved
+  exactly as proved above): that witness compared `b` against only one
+  corner (`a=(2,1)`) of the naive domain. This theorem shows `b` exceeds
+  the undistorted x-coordinate magnitude of EVERY point in the entire
+  naive rectangle [-2,2]x[-1,1] (universally quantified `q`, not sampled
+  corners), i.e. the naive domain's resampled bound -- however it is
+  computed from the domain, corners or otherwise -- cannot reach `b`'s
+  value.
+
+  Added following a laps-audit (docs/laps/overscan-asymmetry/audit-
+  report.md, Finding 2) which independently re-derived, by hand, that `a`
+  is in fact the global maximum of |undistortX| over the whole rectangle:
+  f(x,y) = (1+x^2+y^2)*x has df/dx = 1+3x^2+y^2 > 0 everywhere, so f is
+  strictly increasing in x for any fixed y (hence maximized, for x in
+  [-2,2], at x=2 -- over the WHOLE rectangle, not just at the corner);
+  f(2,y) = (5+y^2)*2 is then increasing in y^2, maximized at |y|=1. This
+  theorem makes that hand-derivation itself machine-checked.
+─────────────────────────────────────────────────────────────────────────────-/
+
+theorem naive_domain_undercovers_entire_rectangle :
+    let k : RadialCoefficients := ⟨1, 0, 0, 0, 0, 0⟩
+    let p : TangentialCoefficients := TangentialCoefficients.zero
+    let b : SensorPoint := ⟨-3, 1⟩
+    ∃ (hb : denominatorNonzero k (sensorRadius b)),
+      ∀ (q : SensorPoint), |q.x| ≤ 2 → |q.y| ≤ 1 →
+        ∀ (hq : denominatorNonzero k (sensorRadius q)),
+          |(undistortPoint k p q hq).x| < |(undistortPoint k p b hb).x| := by
+  refine ⟨by simp [denominatorNonzero], fun q hx hy hq => ?_⟩
+  have hrq : sensorRadius q ^ 2 = q.x ^ 2 + q.y ^ 2 := by
+    simp only [sensorRadius]
+    rw [Real.sq_sqrt (by positivity)]
+  have hrb : sensorRadius (⟨-3, 1⟩ : SensorPoint) ^ 2 = 10 := by
+    simp only [sensorRadius]
+    rw [Real.sq_sqrt (by positivity)]
+    norm_num
+  simp only [undistortPoint, undistortX, radialTerm, TangentialCoefficients.zero, hrq, hrb]
+  norm_num
+  rw [abs_of_nonneg (by positivity : (0:ℝ) ≤ 1 + (q.x ^ 2 + q.y ^ 2))]
+  have hx' := abs_le.mp hx
+  have hy' := abs_le.mp hy
+  rcases abs_cases q.x with ⟨hqx, _⟩ | ⟨hqx, _⟩ <;> rw [hqx] <;>
+    nlinarith [sq_nonneg (q.x - 2), sq_nonneg (q.x + 2), sq_nonneg (q.y - 1), sq_nonneg (q.y + 1),
+      mul_nonneg (by linarith [hx'.1] : (0:ℝ) ≤ 2 + q.x) (by linarith [hx'.2] : (0:ℝ) ≤ 2 - q.x),
+      mul_nonneg (by linarith [hy'.1] : (0:ℝ) ≤ 1 + q.y) (by linarith [hy'.2] : (0:ℝ) ≤ 1 - q.y)]

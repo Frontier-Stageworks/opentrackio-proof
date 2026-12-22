@@ -71,3 +71,36 @@
 
 **Verdict**: passes audit, with the scope limitation explicitly recorded
 (matches the proof plan's intentional exclusion, not an oversight).
+
+## Theorem 3 — `naive_domain_undercovers_entire_rectangle`
+
+- **Weak statement?** No — this is the *stronger* replacement concern
+  Theorem 2's own audit flagged ("it does not prove ... that `a` is
+  literally the naive domain's supremum"): Theorem 3 closes exactly that
+  gap with a genuine universal (`∀ q`) statement, not a second witness.
+- **Proxy property?** No — `|q.x|≤2 ∧ |q.y|≤1` is literally the naive
+  rectangle `[-2,2]×[-1,1]` (same rectangle `a` was a corner of in
+  Theorem 2), not a simplified stand-in.
+- **Vacuity?** No — the hypothesis set (`|q.x|≤2`, `|q.y|≤1`, any
+  `denominatorNonzero` evidence) is satisfiable by a continuum of points
+  (not just `a`), and the conclusion (`<` against `b`'s value) is a
+  genuine, nontrivial, and — per the audit's Finding 2 — *tight* bound
+  (the proof's internal `≤12` step is exactly attained at `q=a`, not a
+  loose safety margin).
+- **Over-strong hypotheses?** No — `|q.x|≤2 ∧ |q.y|≤1` is exactly the
+  naive domain being characterized, not a narrower restriction of it.
+- **Theorem laundering?** No — does not smuggle the conclusion into a
+  hypothesis; `q`, `hq` are fully general over the stated domain.
+- **Test-shaped?** No — this is precisely what distinguishes it from
+  Theorem 2: fully universal over the domain, not a finite sample.
+- **Does it make Theorem 2 redundant?** No — Theorem 2 remains the
+  original, simpler, and historically-first witness (preserved unmodified,
+  per instructions); Theorem 3 is additive evidence, not a replacement.
+  Both stay in the file side by side.
+- **Scope check**: does not claim anything about points *outside* the
+  stated rectangle, does not claim the bound is tight for any `k,p` other
+  than the fixed ones reused from Theorem 2, and does not address the
+  Appendix A.1 ΔC/ΔP-confound question (that is handled separately in the
+  investigation doc's audit section, not by this theorem).
+
+**Verdict**: passes audit.
