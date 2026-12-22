@@ -56,6 +56,26 @@ witness is kernel-checked as `naive_domain_undercovers_witness` (same new
 file). None of this resolves which reading Appendix A.1 intends — that
 still requires the spec authors — so this question's status is unchanged.
 
+**Update (2):** `docs/sq-ol-02-naive-interpretation-origin.md` pins down
+finding (c) above to its precise textual origin: page 9 of
+`docs/OpenLensIO_v1-0-1.pdf` ("OpenLensIO Lens Model Version 1.0.0", 17
+February 2025), Appendix A.1, the sentence immediately after Eq (24) —
+"This can then be used as defined in section 3.1. The same methodology can
+be applied for the field of view characterisation, by modifying the
+definition of `ε_u^i` in Equation (22)." That document quotes the exact
+text, shows the naive and corrected sampling domains side by side
+(`{ε'_d^i}=Rect_d` vs. `{ε'_d^i}=Rect_d−ΔP`), explains precisely why the
+sentence's grammar *permits* the naive reading without the spec *mandating*
+it (the sentence names only `ε_u^i`'s formula, never `ε_d^i`'s domain, as
+needing modification), and proposes two replacement wordings that make
+both substitutions explicit. It also extends the exact-overscan-factor
+corollary from `docs/overscan-asymmetry-investigation.md` §11
+(`Ω_naive=6` vs. `Ω_correct=16.5`, a 2.75× gap) and explicitly separates
+what is machine-checked/textually established from what remains a question
+of authorial intent for the spec authors. This is evidence refinement, not
+resolution — `SQ-OL-02`'s status remains unchanged pending the spec
+authors.
+
 ### SQ-OL-03: Forward distortion inversion method
 **Status: open**
 

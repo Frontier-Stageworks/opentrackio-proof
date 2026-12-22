@@ -109,14 +109,18 @@ Theorem 1, §6.)*
 **(b) Can `Ω` (projection-matrix) and `Ω'` (FOV) legitimately differ even
 when both are computed correctly?** Yes, and the spec is right to warn
 about it — this is **intentional, not erroneous**. Eq (22)'s target set
-carries the `+ΔC+ΔP` add-back; the FOV form's analogous set does not carry
-an add-back at all (ΔP is absorbed in the prime/unprime distinction, Eq 13
-again) — so the two forms' bounding regions are related by a **constant
-shift of ΔP**, and `max(|·|)`-from-the-coordinate-origin (Eq 23's metric)
-is not shift-invariant. Two regions of identical size and shape, merely
-offset from each other, generally have different "distance from origin"
-bounding boxes. Confirmed numerically in §5 (`Ω=1.164` vs. `Ω'_correct=1.379`
-in the counterexample below, with both computed via the correctly-shifted
+carries the `+ΔC+ΔP` add-back; the FOV form's analogous set (the
+correctly-adapted Eq 10) carries **only** a `+ΔC` add-back — `ΔP` never
+appears as an add-back there at all (it is absorbed entirely into which
+*domain* `ε'_d` ranges over, via the prime/unprime distinction of Eq 13 —
+see §10.3 for the precise, re-verified statement of this). So the two
+forms' bounding regions are related by a **constant shift of exactly `ΔP`**
+(`+ΔC+ΔP` vs. `+ΔC` — the extra term is `ΔP`, nothing else), and
+`max(|·|)`-from-the-coordinate-origin (Eq 23's metric) is not
+shift-invariant. Two regions of identical size and shape, merely offset
+from each other, generally have different "distance from origin" bounding
+boxes. Confirmed numerically in §5 (`Ω=1.164` vs. `Ω'_correct=1.379` in the
+counterexample below, with both computed via the correctly-shifted
 domain).
 
 **(c) Is there a genuine, unresolved ambiguity anywhere?** Yes — in
@@ -132,6 +136,9 @@ explicitly re-derived — and, unlike (b), it is a **genuine correctness
 bug when it occurs**, not a benign difference: §5 exhibits concrete
 parameters where it leaves real, substantial unfilled regions at the edge
 of the rendered image. *(Formalized as a concrete witness — Theorem 2, §6.)*
+*(For the precise quoted instruction, page/equation numbers, the naive vs.
+corrected domains side by side, and why the wording permits but does not
+mandate the naive reading, see `docs/sq-ol-02-naive-interpretation-origin.md`.)*
 
 **Overall determination**: the asymmetry SQ-OL-02 flags is **partly a
 documentation/notation artifact (a), partly intentional and already
@@ -504,3 +511,22 @@ capsule), not genericity over sensor axes.
 - No change to `docs/specification-questions.md`'s `SQ-OL-02` status, no
   change to any existing proof outside this capsule, no change to any
   upstream/reference file.
+
+---
+
+## 12. Third follow-up: precise textual origin of the naive interpretation
+
+A dedicated supplement, `docs/sq-ol-02-naive-interpretation-origin.md`,
+pins finding (c) above to its exact source: the quoted instruction (page 9
+of `docs/OpenLensIO_v1-0-1.pdf`, Appendix A.1, immediately after Eq 24),
+the two sampling domains written out side by side, a careful explanation
+of why the wording *permits* (without *mandating*) the naive reading,
+proposed replacement wording, and an explicit separation of what is
+machine-checked/textually established from what remains a question of
+authorial intent. Also identified and corrected, while producing that
+document, a wording inconsistency in this document's own §4(b) (now fixed
+to match §10.3 exactly — the FOV form's target set carries a `+ΔC`
+add-back, not "no add-back at all"). `docs/specification-questions.md`'s
+`SQ-OL-02` entry gained a second, additive "Update" paragraph pointing to
+the new document; its status remains unchanged. No existing proof was
+modified in producing this supplement.
