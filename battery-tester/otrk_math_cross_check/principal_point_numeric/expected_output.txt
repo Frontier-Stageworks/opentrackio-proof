@@ -1,0 +1,11 @@
+f/F  (A manuscript) = 19.921875
+f/F  (B Lean)       = 19.921875
+f/F  (C paper)      = 19.921875
+
+s_x/DeltaPx (A manuscript, as literally written a*(c/b-1/2)) = 0.304688
+s_x/DeltaPx (B Lean corrected theorem)                       = 0.304688
+s_x/DeltaPx (C paper corrected 2025-09-02)                   = 0.304688
+s_x/DeltaPx (buggy formula, missing -ws/2, for contrast)     = 12.304688
+
+A == B == C (to float precision)? True
+A matches the BUGGY formula instead? False

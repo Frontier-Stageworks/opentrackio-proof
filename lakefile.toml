@@ -17,7 +17,8 @@ defaultTargets = [
   "HarnessAdapter", "HarnessMain",
   "CoordinateTypes", "LensSemantics", "SemanticBridge", "RadialPolynomial",
   "DistortionModel", "DeltaSemantics", "ProjectionModel", "FovModel", "AngleOfView",
-  "ShaderCoords", "ExecutableSemanticOracle", "InjectivityModel"
+  "ShaderCoords", "ExecutableSemanticOracle", "InjectivityModel",
+  "PrincipalPointIdentity"
 ]
 # Every `[[lean_lib]]` target declared below MUST appear in this list. A target
 # registered but omitted here is silently excluded from plain `lake build` —
@@ -294,6 +295,14 @@ srcDir = "openlensio_semantics"
 [[lean_lib]]
 name = "InjectivityModel"
 srcDir = "openlensio_semantics"
+
+# Standalone investigation artifacts -- organizationally separate from the
+# audited proof suite above (see investigations/otrk_manuscript_cross_check/
+# and docs/laps/otrk-manuscript-principal-point-identity/). Still kernel-
+# checked by `lake build`, just not part of any existing lean_lib's directory.
+[[lean_lib]]
+name = "PrincipalPointIdentity"
+srcDir = "investigations/otrk_manuscript_cross_check"
 
 [[require]]
 name = "mathlib"

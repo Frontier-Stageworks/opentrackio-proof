@@ -1,0 +1,15 @@
+ r(mm)         x_U  gap=|inv(fwd(x))-x|         gap/r^2
+  1.00  ( 0.96, 0.29)      0.00000007      0.00000007
+  2.00  ( 1.92, 0.57)      0.00000040      0.00000010
+  4.00  ( 3.83, 1.15)      0.00000346      0.00000022
+  8.00  ( 7.66, 2.30)      0.00008380      0.00000131
+ 12.00  (11.49, 3.45)      0.00057852      0.00000402
+ 16.00  (15.33, 4.60)      0.00221004      0.00000863
+ 20.00  (19.16, 5.75)      0.00591118      0.00001478
+ 24.00  (22.99, 6.90)      0.01222468      0.00002122
+
+If the gap/r^2 column were constant, the residual would be a pure
+O(r^4) truncation error of the first-order series inverse -- i.e.
+exactly the kind of 'approximation, not exact inverse' the manuscript
+(tex:433-434) and SQ-OL-07 (open) both describe, now with a measured
+growth rate rather than just a qualitative statement.

@@ -174,6 +174,22 @@ its README.md for what would still be needed. See
 `docs/laps/tangential-conversion-physical-fix/` for the full derivation and
 proof review.
 
+**Update:** that independent confirmation has since been obtained.
+`battery-tester/otrk_math_cross_check/projectpoints_sweep/` runs real,
+compiled OpenCV (`cv2.projectPoints`, not a port of its formula) against
+the real, unmodified `lens.cpp` from the independently-authored `otrk_math`
+reference repository (`reference/README.md`) across 80 cases (5 focal
+lengths, independently-signed `p1,p2`, simultaneous radial distortion,
+asymmetric off-axis points): the corrected (`/F`) conversion matches to
+float precision on every case, the published (`/F²`) conversion is wrong on
+every case, and the error matches the `(1−F)` mechanism derived above to 5
+significant figures. See `docs/opencv-projectpoints-cross-check.md` for the
+full write-up and `docs/tangential-units-cross-check.md` for a companion
+single-example check and the dimensional-analysis argument that first
+flagged this. This still does not amount to an erratum from the paper's
+authors — see that document's §4 for what it does and doesn't establish —
+so this question's status is unchanged pending their reply.
+
 ### SQ-CV-07: Pipeline theorems prove same-direction (U→D) conjugacy, not native OpenLensIO (D→U) undistortion consumption
 **Status: submitted — sent to James Uren (Mo-Sys, james@mo-sys.com) by email 2026-08-15, as a follow-up to the SQ-CV-06 thread; awaiting response**
 

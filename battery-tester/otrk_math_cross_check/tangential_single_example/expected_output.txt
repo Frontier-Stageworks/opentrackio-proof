@@ -1,0 +1,7 @@
+f = 10.000000 mm,  p1 (OpenCV) = 0.050000
+xU = 2.000000 mm, yU = 1.000000 mm
+
+Ground truth (OpenCV formula, scaled to mm): x_D = 2.020000 mm
+
+Candidate h1 = p1/f^2 = 0.00050000 mm^-2  ->  lens::distort x_D = 2.002000 mm  (error = -0.018000 mm)
+Candidate h1 = p1/f   = 0.00500000 mm^-1  ->  lens::distort x_D = 2.020000 mm  (error = -0.000000 mm)

@@ -18,6 +18,28 @@ and that the OpenLensIO v1.0.1 Brown-Conrady distortion pipeline satisfies its
 structural consistency equations. The proofs cover all inputs in their stated
 domains — not sampled cases, not fuzzing bounds, and not approximations.
 
+## Sources
+
+The specifications, papers, and reference implementations this repository verifies
+against or cross-checks with:
+
+- **[OpenTrackIO](https://www.opentrackio.org)** — the SMPTE RIS protocol itself.
+- **OpenLensIO Lens Model v1.0.0** — Martin Parsley, Robert North, Hendrik Fehlis,
+  James Uren; SMPTE RIS, 17 Feb 2025 (`docs/OpenLensIO_v1-0-1.pdf`).
+- **"Conversion of OpenCV to OpenTrackIO (OpenLensIO) lens calibration parameters"**
+  — SMPTE RIS, corrected version as of 2025-09-02 (`docs/OpenCV_to_OpenTrackIO.pdf`).
+- **[ris-osvp-metadata-camdkit](https://github.com/SMPTE/ris-osvp-metadata-camdkit)**
+  — Python reference implementation; `opentrackio_parser/` follows its data model,
+  and it's one of the `battery-tester`'s differential adapters.
+- **[opentrackio-cpp](https://github.com/mosys/opentrackio-cpp)** (Mo-Sys) — C++
+  reference implementation; the `battery-tester`'s other differential adapter.
+- **[otrk_math](https://bitbucket.org/futureuniverse/opentrackio/src/master/)**
+  (TrackMen GmbH / Pixotope) — a newly added, independently-authored C++ simulator
+  and mathematical manuscript covering the full world-to-pixel camera pipeline
+  (camera pose, projection, lens distortion, rasterization). Vendored read-only at
+  `reference/opentrackio/` (gitignored, pinned commit — see `reference/README.md`)
+  and indexed in `docs/reference-index-otrk-math.md`.
+
 The repository also contains executable versions of the Lean definitions. These
 serve as a single, proof-aligned specification that can be run directly and
 differentially tested against other language implementations. In particular, the

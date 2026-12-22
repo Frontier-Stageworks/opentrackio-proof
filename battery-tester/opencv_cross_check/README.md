@@ -117,3 +117,14 @@ distortion-applying renderer) — and if such code exists now or is added
 later, check whether it treats `q1`/`q2` as `p1/F², p2/F²` or `p1/F, p2/F`.
 That would be genuine external evidence either way. Not attempted in this
 task.
+
+**Update:** this has since been done, via a different third party than the
+one named above. `battery-tester/otrk_math_cross_check/projectpoints_sweep/`
+runs real, compiled OpenCV (`cv2.projectPoints`) against the real,
+unmodified `lens.cpp` from the independently-authored `otrk_math` reference
+repository (not `opentrackio-cpp`, which — as suspected above — turned out
+to have no lens-distortion-consuming code to check): the corrected `/F`
+conversion matches to float precision, the published `/F²` conversion is
+wrong on every case tested. See `docs/opencv-projectpoints-cross-check.md`
+for the full write-up and `docs/specification-questions.md` SQ-CV-06 for
+what this does and doesn't settle.

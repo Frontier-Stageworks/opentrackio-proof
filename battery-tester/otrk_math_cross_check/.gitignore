@@ -1,0 +1,5 @@
+# Compiled driver binaries -- rebuilt on demand by each run.sh, never
+# committed. (.venv/ for the Python side is already covered by
+# battery-tester/.gitignore.)
+.build/
+*.o

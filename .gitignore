@@ -9,3 +9,9 @@
 
 __pycache__/
 .pytest_cache/
+
+# Vendored upstream clones for reference/discovery only — never modified,
+# never part of our proof/build artifacts. The clones themselves are
+# ignored (re-clone from reference/README.md's pinned commit); the
+# README and our indexing docs stay tracked.
+reference/*/

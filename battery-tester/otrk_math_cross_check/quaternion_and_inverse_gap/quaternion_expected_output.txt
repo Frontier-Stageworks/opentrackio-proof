@@ -1,0 +1,22 @@
+--- Test 1: right-hand-rule check ---
+Rotate +x axis by +90 deg around +z axis.
+Right-hand rule predicts the result is +y.
+q = (w=0.707107, x=0.000000, y=0.000000, z=0.707107)  [standard convention predicts w=cos45=0.707107, |im|=sin45=0.707107]
+rotate(qz90, +x) = (0.000000, 1.000000, 0.000000)
+Expected (0,1,0): MATCH
+
+--- Test 2: norm preservation (is it a genuine rotation?) ---
+|v| = 1.593738, |rotate(q,v)| = 1.593738  -> MATCH
+
+--- Test 3: composition order, rotate(q1*q2,v) == rotate(q1,rotate(q2,v))? ---
+rotate(q1*q2, v)       = (0.915292, 0.363672, 1.252990)
+rotate(q1, rotate(q2,v)) = (0.915292, 0.363672, 1.252990)
+|difference| = 0.00000024 -> MATCH
+
+--- Test 4: what if we used the MANUSCRIPT's stated (swapped) convention? ---
+Using 90 deg would coincidentally still work (cos45=sin45), so use 60 deg.
+rotate(q_manuscript-convention(60deg), +x) = (-0.500000, 0.866025, 0.000000)
+|result| = 1.000000 (unit -- so it IS some rotation, just the wrong angle)
+A true 60deg rotation of +x about +z would give (0.500000, 0.866025, 0)
+Predicted: swapping sin/cos silently performs a (180-60)=120deg rotation instead: (-0.500000, 0.866025, 0)
+Matches true 60deg rotation? no.  Matches predicted 120deg rotation? yes.

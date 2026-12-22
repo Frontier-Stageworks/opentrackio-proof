@@ -1,0 +1,26 @@
+80 cases (5 focal lengths, 2 tangential pairs, 2 radial sets, 4 points)
+
+naive       max |error| = 0.29232710 mm   mean |error| = 0.06875314 mm   min |error| = 0.0033255467 mm
+corrected   max |error| = 0.00006226 mm   mean |error| = 0.00001646 mm   min |error| = 0.0000000000 mm
+
+Worst 5 cases for the 'naive' (published, /F^2) conversion:
+ id      F       p1       p2      k1      k2       k3     x'     y' |  err_naive err_corrected
+ 78  85.00  -0.0025   0.0060  0.0150 -0.0040  0.00080   0.45   0.10 |   0.292327   0.000007077
+ 74  85.00  -0.0025   0.0060  0.0000  0.0000  0.00000   0.45   0.10 |   0.292321   0.000003750
+ 77  85.00  -0.0025   0.0060  0.0150 -0.0040  0.00080  -0.20   0.35 |   0.217630   0.000030820
+ 73  85.00  -0.0025   0.0060  0.0000  0.0000  0.00000  -0.20   0.35 |   0.217613   0.000025769
+ 79  85.00  -0.0025   0.0060  0.0150 -0.0040  0.00080  -0.38  -0.22 |   0.208909   0.000026154
+
+Ratio check: for the naive variant, is err proportional to F (as SQ-CV-06 predicts for the missing factor of F)?
+  F=  4.80 mm   mean err_naive = 0.00769418 mm   mean/F = 0.00160295
+  F= 10.00 mm   mean err_naive = 0.01822219 mm   mean/F = 0.00182222
+  F= 25.00 mm   mean err_naive = 0.04858614 mm   mean/F = 0.00194345
+  F= 50.00 mm   mean err_naive = 0.09920158 mm   mean/F = 0.00198403
+  F= 85.00 mm   mean err_naive = 0.17006159 mm   mean/F = 0.00200072
+
+Refined ratio check: tangential-units-cross-check.md Sec 4 derives the naive-conversion x-error as proportional to (1-F), not F itself (Delta_tau_x = 2*p1*x'*y'*(1-F)). Checking err_naive/(F-1) instead:
+  F=  4.80 mm   mean err_naive = 0.00769418 mm   mean/(F-1) = 0.00202479
+  F= 10.00 mm   mean err_naive = 0.01822219 mm   mean/(F-1) = 0.00202469
+  F= 25.00 mm   mean err_naive = 0.04858614 mm   mean/(F-1) = 0.00202442
+  F= 50.00 mm   mean err_naive = 0.09920158 mm   mean/(F-1) = 0.00202452
+  F= 85.00 mm   mean err_naive = 0.17006159 mm   mean/(F-1) = 0.00202454
