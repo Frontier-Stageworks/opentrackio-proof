@@ -18,7 +18,8 @@ defaultTargets = [
   "CoordinateTypes", "LensSemantics", "SemanticBridge", "RadialPolynomial",
   "DistortionModel", "DeltaSemantics", "ProjectionModel", "FovModel", "AngleOfView",
   "ShaderCoords", "ExecutableSemanticOracle", "InjectivityModel",
-  "PrincipalPointIdentity", "OverscanAsymmetry", "RigidTransform"
+  "PrincipalPointIdentity", "OverscanAsymmetry", "RigidTransform",
+  "TransformChain"
 ]
 # Every `[[lean_lib]]` target declared below MUST appear in this list. A target
 # registered but omitted here is silently excluded from plain `lake build` —
@@ -313,6 +314,10 @@ srcDir = "investigations/overscan_asymmetry"
 # structures. See docs/laps/camera-pose-orientation/module-topology.md.
 [[lean_lib]]
 name = "RigidTransform"
+srcDir = "camera_pose"
+
+[[lean_lib]]
+name = "TransformChain"
 srcDir = "camera_pose"
 
 [[require]]
