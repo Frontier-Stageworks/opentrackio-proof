@@ -18,7 +18,7 @@ defaultTargets = [
   "CoordinateTypes", "LensSemantics", "SemanticBridge", "RadialPolynomial",
   "DistortionModel", "DeltaSemantics", "ProjectionModel", "FovModel", "AngleOfView",
   "ShaderCoords", "ExecutableSemanticOracle", "InjectivityModel",
-  "PrincipalPointIdentity", "OverscanAsymmetry"
+  "PrincipalPointIdentity", "OverscanAsymmetry", "RigidTransform"
 ]
 # Every `[[lean_lib]]` target declared below MUST appear in this list. A target
 # registered but omitted here is silently excluded from plain `lake build` —
@@ -307,6 +307,13 @@ srcDir = "investigations/otrk_manuscript_cross_check"
 [[lean_lib]]
 name = "OverscanAsymmetry"
 srcDir = "investigations/overscan_asymmetry"
+
+# camera_pose/ -- new research arc, rigid-body transformation semantics.
+# Core layer: reusable mathematics, independent of OpenTrackIO-specific data
+# structures. See docs/laps/camera-pose-orientation/module-topology.md.
+[[lean_lib]]
+name = "RigidTransform"
+srcDir = "camera_pose"
 
 [[require]]
 name = "mathlib"

@@ -64,7 +64,12 @@ convention against libsurvive as part of this objective.
 
 ## AMB-CP-03: Type-level vs. predicate-level invariant placement for `SO(3)`/unit quaternions
 
-**Status: open — requires an explicit, documented decision before the first `/laps-start` on any rigid-transform theorem**
+**Status: resolved at `/laps-start` for the rotation-matrix representation — see `docs/laps/rigid-transform-group-laws/statement-audit.md`**
+
+Resolved: type-level, via Mathlib's `Matrix.specialOrthogonalGroup (Fin 3) ℝ`.
+Not yet resolved for the quaternion representation (deferred to OBJ-003).
+
+Original entry preserved below for context.
 
 Per the LAPS Invariant Placement Rule, this must be decided and justified
 before modeling begins, not discovered mid-proof. Two live options:
@@ -101,7 +106,9 @@ question already surfaced rather than re-discovering it.
 
 ## AMB-CP-04: Reuse Mathlib's `Quaternion`/`Matrix` types vs. project-local plain structures
 
-**Status: open — Lean-Way Model Pass question, explicitly deferred to first `/laps-start`**
+**Status: resolved for the matrix/rotation representation at `/laps-start` (`rigid-transform-group-laws`) — Mathlib-native (`Matrix.specialOrthogonalGroup`), with concrete lemma-name evidence (free `Group` instance, `Inv = star = transpose`) rather than a style default. Still open for the quaternion representation, deferred to OBJ-003.**
+
+Original entry preserved below for context.
 
 See `project-orientation.md`'s "Mathlib Infrastructure Assessment" for the
 full comparison. Summary: Mathlib's `QuaternionAlgebra`/`Matrix` give ring and
@@ -154,12 +161,30 @@ chain before the user-rotation transforms, with no special-cased math. This
 is not a discrepancy to resolve against any source — it is a scope note that
 "mounting offset" is not a distinct mathematical object requiring its own
 theorem family; it is an instance of the general arbitrary-length-chain
-composition objective (OBJ-004 in the objective register), and should not be
+composition objective (OBJ-005 in the objective register), and should not be
 split out as a separate proof unless a concrete OpenTrackIO-protocol
 distinction (e.g. a schema field that is semantically different from an
 ordinary transform-list entry) is found during integration-layer work.
 
 ---
+
+## AMB-CP-07: Proper rotations (`SO(3)`) vs. coordinate-basis conversions involving reflections (`O(3)`)
+
+**Status: resolved — Mathlib already names this distinction**
+
+Surfaced at `/laps-start` for `rigid-transform-group-laws`, per the user's
+explicit instruction to distinguish proper physical rotations from
+coordinate-basis conversions that may involve reflections. `Matrix.
+orthogonalGroup n R` (O(3), det = ±1) and `Matrix.specialOrthogonalGroup n R`
+(SO(3), det = 1) are both already defined in Mathlib, with
+`specialOrthogonalGroup ≤ orthogonalGroup`. `RigidTransform.rot` (a physical
+camera pose's rotation) uses `specialOrthogonalGroup` only — a rigid body
+cannot flip handedness through continuous motion. `orthogonalGroup` is
+reserved, not yet introduced, as the future type for a separate
+coordinate-basis-conversion concept (relevant to later Stagehand/libsurvive
+frame-convention interoperability work) — see `module-topology.md` for
+where that would live. See `docs/laps/rigid-transform-group-laws/statement-audit.md`
+for the full finding.
 
 ## Summary for Carry-Forward
 
@@ -167,7 +192,8 @@ ordinary transform-list entry) is found during integration-layer work.
 |---|---|---|
 | AMB-CP-01 | resolved | no — just cite the correct convention |
 | AMB-CP-02 | open, deferred, non-blocking | no — out of scope by user's own framing |
-| AMB-CP-03 | open | **yes** — must be decided (with justification recorded) before any `Pose`/rotation definition is written |
-| AMB-CP-04 | open | **yes** — Lean-Way Model Pass must run explicitly, not be skipped |
+| AMB-CP-03 | resolved (matrix repr.); open for quaternion repr. (OBJ-003) | no longer, for this slice |
+| AMB-CP-04 | resolved (matrix repr.); open for quaternion repr. (OBJ-003) | no longer, for this slice |
 | AMB-CP-05 | open, low risk | no — resolvable by inspection, just must not be silently gotten wrong |
-| AMB-CP-06 | open, scope note | no — folds into OBJ-004, not a separate theorem family |
+| AMB-CP-06 | open, scope note | no — folds into OBJ-005, not a separate theorem family |
+| AMB-CP-07 | resolved — Mathlib's O(3)/SO(3) split used directly | no |
