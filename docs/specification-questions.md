@@ -172,7 +172,7 @@ The pipeline iff is proved for the x-pixel coordinate only. The y-component is
 expected to be symmetric (p1 ↔ p2 swapped) but is not yet formalized.
 
 ### SQ-CV-06: Tangential conversion physical-semantics (F vs F²)
-**Status: submitted — sent to James Uren (Mo-Sys, james@mo-sys.com) by email 2026-08-15; awaiting response**
+**Status: open**
 
 The paper's stated tangential consistency condition — formalized faithfully
 as `tangential_q1_conversion`/`tangential_q2_conversion` in
@@ -234,10 +234,10 @@ full write-up and `docs/tangential-units-cross-check.md` for a companion
 single-example check and the dimensional-analysis argument that first
 flagged this. This still does not amount to an erratum from the paper's
 authors — see that document's §4 for what it does and doesn't establish —
-so this question's status is unchanged pending their reply.
+so this question's status is unchanged.
 
 ### SQ-CV-07: Pipeline theorems prove same-direction (U→D) conjugacy, not native OpenLensIO (D→U) undistortion consumption
-**Status: submitted — sent to James Uren (Mo-Sys, james@mo-sys.com) by email 2026-08-15, as a follow-up to the SQ-CV-06 thread; awaiting response**
+**Status: open**
 
 `opencv_openlensio_full_pipeline_pixel_iff`, `_sufficiency`, and
 `_corrected` all compare OpenCV's forward-distortion formula (undistorted

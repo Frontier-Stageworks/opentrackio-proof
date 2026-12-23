@@ -125,7 +125,7 @@ See `system-assurance-map.md` for the full map. Summary:
 | Converted coefficients are consumed in the direction the proofs establish (U→D), not the schema's stated default (D→U) | External assumption | none | Open — INFERRED only; no producer/consumer pair in these repos exercises this convention |
 
 **Coverage facts:**
-- Neither assumption has a currently-identified authoritative oracle; both require either an erratum from the OpenTrackIO/SMPTE RIS maintainers or independent confirmation against ground truth outside this project's own authorship. Both were raised with Mo-Sys (James Uren) by email on 2026-08-15; no response recorded as of this document's current revision.
+- Neither assumption has a currently-identified authoritative oracle; both require either an erratum from the OpenTrackIO/SMPTE RIS maintainers or independent confirmation against ground truth outside this project's own authorship.
 - `battery-tester/opencv_cross_check/` is explicitly not independent confirmation for SQ-CV-06 — both sides are authored by this repository (documented as such in its own README).
 
 **Accepted / Rejected:**

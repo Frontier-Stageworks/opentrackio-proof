@@ -848,8 +848,8 @@ assumption.
 - Assumption (2) of §5.2 (whether `F,w,ws` are reconstructible by a consumer from the same
   sample a producer used) — not independently audited in this pass.
 - Whether OpenLensIO's or OpenTrackIO's maintainers intend `"Brown-Conrady U-D"` to carry
-  exactly the semantic reading assumed in §5.2's assumption (1) — still pending maintainer
-  response (SQ-CV-06/07 outreach, 2026-08-15, unchanged by this investigation).
+  exactly the semantic reading assumed in §5.2's assumption (1) — still unresolved
+  (SQ-CV-06/07, unchanged by this investigation).
 - Whether the existing partial injectivity results for the rational model
   (`InjectivityModel.lean`) can be extended to a genuine existence/uniqueness theorem
   without the full Candidate-3 machinery — not investigated here; a smaller-scoped
@@ -894,7 +894,7 @@ missing named OTI-forward-map `def` (§4) as part of this work or as separate ho
 natural candidates, but none currently cover the general two-dimensional,
 nonzero-tangential case unconditionally); and (c), before any larger follow-on investment
 in Candidate 3, an attempt — outside Lean, via further implementation research or direct
-inquiry to the OpenTrackIO maintainers alongside the pending SQ-CV-06 outreach — to
+inquiry to the OpenTrackIO maintainers — to
 determine whether real producers already resolve proposition C by supplying a
 separately-fitted native D→U `Distortion` entry, which would make Candidate 3's expensive
 numerical-inversion formalization unnecessary for practical interoperability regardless of

@@ -3,9 +3,8 @@
 Investigation only — no existing proof, spec document, or upstream code was
 modified. This supplies independent evidence for the already-open
 [SQ-CV-06](specification-questions.md#sq-cv-06-tangential-conversion-physical-semantics-f-vs-f)
-("Tangential conversion physical-semantics (F vs F²)", status: submitted,
-awaiting response from Mo-Sys). It does not close that question by itself —
-see §6.
+("Tangential conversion physical-semantics (F vs F²)", status: open). It
+does not close that question by itself — see §6.
 
 ## 1. The two questions
 
@@ -58,9 +57,8 @@ Fehlis` co-authored both the OpenLensIO spec (`docs/OpenLensIO_v1-0-1.pdf`
 title page: "Key authors: Martin Parsley, Robert North, Hendrik Fehlis, James
 Uren") and the `otrk_math` manuscript
 (`reference/opentrackio/doc/OpenTrackIO_Mathematics.tex:19`), and the OpenCV
-conversion paper is from the same SMPTE RIS working group addressed by the
-existing SQ-CV-06 email to James Uren (also an OpenLensIO co-author). All
-three most likely inherit the same original error rather than independently
+conversion paper is from the same SMPTE RIS working group that authored the
+OpenLensIO spec. All three most likely inherit the same original error rather than independently
 re-deriving and confirming it — common ancestry, not independent replication.
 
 ## 4. Where the error enters (both documents, same step)

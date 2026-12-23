@@ -214,8 +214,8 @@ reading under which the published formula is correct before concluding it could 
 > obligations (SQ-CV-07, fully open).
 >
 > Full derivation, both counterexamples, and the rejected-alternatives analysis:
-> `audit/ADVERSARIAL_LEAN_AUDIT.md` §4.1. Status remains open pending maintainer response
-> (outreach sent 2026-08-15, per `docs/specification-questions.md` SQ-CV-06/07).
+> `audit/ADVERSARIAL_LEAN_AUDIT.md` §4.1. Status remains open (`docs/specification-questions.md`
+> SQ-CV-06/07).
 
 ## Notes
 

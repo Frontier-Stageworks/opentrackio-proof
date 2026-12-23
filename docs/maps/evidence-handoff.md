@@ -49,7 +49,7 @@ Phase 7 artifact for the OpenTrackIO protocol assurance effort. None of the thre
 
 ### PROP-004 — Design-decision handoff (reconciliation)
 
-**Owner:** the user. **Already performed:** emailed to James Uren (Mo-Sys, james@mo-sys.com) on 2026-08-15, including the `opencv_openlensio_full_pipeline_pixel_iff` reduction-to-`F=1` argument and a reference to the machine-checked Lean proof plus the self-authored `opencv_cross_check` numerical check against a real camera calibration. No response recorded as of this MAPS pass — revisit on maintainer reply, or by commissioning independent reference-rendering confirmation if no reply arrives.
+**Owner:** the user. **Already performed:** none yet — revisit by raising with the SMPTE RIS working group, or by commissioning independent reference-rendering confirmation.
 
 **Gap type:** specification ambiguity.
 
@@ -61,7 +61,7 @@ Phase 7 artifact for the OpenTrackIO protocol assurance effort. None of the thre
 
 ### PROP-005 — Design-decision handoff (reconciliation)
 
-**Owner:** the user. **Already performed:** raised with James Uren (Mo-Sys, james@mo-sys.com) by email on 2026-08-15, as a follow-up in the same thread as PROP-004's outreach. No response recorded as of this MAPS pass.
+**Owner:** the user. **Already performed:** none yet.
 
 **Gap type:** specification ambiguity.
 

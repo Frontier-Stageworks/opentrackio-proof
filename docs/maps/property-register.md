@@ -231,7 +231,7 @@ Phase 2/3 artifact for the OpenTrackIO protocol assurance effort (`opentrackio-p
 - **Assumptions:** none further — this property exists specifically to avoid assuming the paper is correct without saying so
 - **Prioritization rationale:** User explicitly asked this be registered; it is load-bearing for every downstream pixel-equivalence claim involving tangential distortion, and currently has zero independent evidence either way
 - **Priority:** high
-- **Disposition:** Awaiting intent confirmation. Outreach already performed: this exact question was emailed to James Uren (Mo-Sys, james@mo-sys.com) on 2026-08-15, including the `opencv_openlensio_full_pipeline_pixel_iff` reduction-to-`F=1` argument — a hand-derived corollary of that proved theorem together with its `hF_eq` hypothesis (independently re-verified during a MAPS audit pass: exact, no edge case missed), not itself a separately stated Lean theorem; no response recorded as of this MAPS pass. Freshness: verified as of 2026-08-15 (date of outreach) — revisit on maintainer response.
+- **Disposition:** Awaiting intent confirmation. No outreach performed yet. Freshness: unresolved — revisit on maintainer response or independent confirmation.
 - **Evidence design (Phase 4A):**
   - Remaining uncertainty: which of the two mechanically-consistent alternatives (paper's `q=p/F²` vs corrected `q=p/F`) matches real lens behavior
   - What passing would establish: n/a until an independent oracle is identified — no evidence method has been selected yet because the oracle question itself is unresolved
@@ -247,7 +247,7 @@ Phase 2/3 artifact for the OpenTrackIO protocol assurance effort (`opentrackio-p
 - **Evidence summary:** no realized evidence — open question, correctly left open rather than evidenced by either Lean file alone
 - **Layering assessment:** n/a
 - **Residual gaps:**
-  - Gap: SMPTE RIS paper's tangential conversion power-of-F is unconfirmed against ground truth — Type: specification ambiguity — Disposition: reconcile specification (already raised with Mo-Sys/James Uren by email 2026-08-15; alternatively obtain independent reference-rendering confirmation) — Owner/revisit trigger: revisit on maintainer response (none received as of this pass) or on independent confirmation from outside this repository
+  - Gap: SMPTE RIS paper's tangential conversion power-of-F is unconfirmed against ground truth — Type: specification ambiguity — Disposition: reconcile specification (raise with the SMPTE RIS working group; alternatively obtain independent reference-rendering confirmation) — Owner/revisit trigger: revisit on maintainer response or on independent confirmation from outside this repository
 - **Evidence-matrix row:** none yet
 
 ---
@@ -279,7 +279,7 @@ Phase 2/3 artifact for the OpenTrackIO protocol assurance effort (`opentrackio-p
 - **Assumptions:** none further
 - **Prioritization rationale:** User explicitly asked this be registered; silent-failure consequence (no error raised) makes it high-consequence despite currently being purely theoretical (no producer/consumer pair in these repos exercises it)
 - **Priority:** medium
-- **Disposition:** Awaiting intent confirmation. Outreach already performed: raised with James Uren (Mo-Sys, james@mo-sys.com) by email on 2026-08-15, as a follow-up in the same SQ-CV-06 thread; no response recorded as of this MAPS pass. Freshness: verified as of 2026-08-15 (date of outreach) — revisit on maintainer response.
+- **Disposition:** Awaiting intent confirmation. No outreach performed yet. Freshness: unresolved — revisit on maintainer response.
 - **Evidence design (Phase 4A):**
   - Remaining uncertainty: whether real producers are expected to set `model = "Brown-Conrady U-D"` explicitly, treat the schema default as advisory, or supply a genuinely-fitted D→U model instead
   - What passing would establish: n/a — no evidence method selected; this is a producer-convention question, not yet a testable implementation claim
@@ -295,7 +295,7 @@ Phase 2/3 artifact for the OpenTrackIO protocol assurance effort (`opentrackio-p
 - **Evidence summary:** no realized evidence — open question
 - **Layering assessment:** n/a
 - **Residual gaps:**
-  - Gap: producer/consumer direction convention for converted coefficients is unresolved by the spec — Type: specification ambiguity — Disposition: reconcile specification (already raised with Mo-Sys/James Uren by email 2026-08-15) — Owner/revisit trigger: revisit on maintainer response (none received as of this pass)
+  - Gap: producer/consumer direction convention for converted coefficients is unresolved by the spec — Type: specification ambiguity — Disposition: reconcile specification (raise with the SMPTE RIS working group) — Owner/revisit trigger: revisit on maintainer response
 - **Evidence-matrix row:** none yet
 
 ---

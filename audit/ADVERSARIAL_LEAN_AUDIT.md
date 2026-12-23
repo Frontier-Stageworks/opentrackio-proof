@@ -74,8 +74,8 @@ summary claims as fully verified as written:
    explicitly *not* resolved by this finding, how either coefficient convention relates to
    OpenLensIO's *native* D→U undistortion model (SQ-CV-07 — same-direction coordinate
    conjugacy and native inverse-model interoperability are different mathematical
-   obligations; see §4.1.5). See §4.1 and §5.2. Open pending the maintainers' response
-   (sent 2026-08-15, per `docs/specification-questions.md` SQ-CV-06/07).
+   obligations; see §4.1.5). See §4.1 and §5.2. Open
+   (`docs/specification-questions.md` SQ-CV-06/07).
 
 Two further P1-adjacent findings concern the parser:
 
@@ -507,7 +507,7 @@ conversion paper's restatement of these.
 | Radial conversion `l1=k1/F², l3=k2/F⁴, l5=k3/F⁶` (numerator); `l2=k4/F², l4=k5/F⁴, l6=k6/F⁶` (denominator) | PDF p.2-3, "Comparing individual components... $k_1 r^2 = l_1 r_u^2 = l_1 F^2 r^2$" | `DistortionConversion.lean:57-66` (`radial_distortion_conversion`, generic over `n`), instantiated at n=1,2,3 | OpenCV normalized coords `(x',y')` vs OpenTrackIO screen coords `(ε'_u = F·x')` | U→D (both sides describe the undistorted→distorted multiplicative factor) | None found — transcription matches the PDF verbatim, including the structure of the derivation (term-by-term match after substituting `r_u = F·r`) | **Established** — verified against primary source, not just repository paraphrase |
 | Tangential conversion `q1=p1/F², q2=p2/F²` (as-published) | PDF p.3, "$p_1 x' y' = q_1 \epsilon'_{x,u}\epsilon'_{y,u} = q_1 F x' F y' \Rightarrow q_1 = p_1/F^2$" | `DistortionConversion.lean` `tangential_q1_conversion`/`tangential_q2_conversion`; consumed by `PixelIff.lean:36` (`hq1,hq2`) | same | U→D | **The paper's own term-by-term matching treats the additive tangential displacement the same way it treats the multiplicative radial factor — see dimensional-analysis finding below** | **Disputed — independently re-derived, see below** |
 | Focal length / principal point `F = (w/ws)·fx`, `ΔPx = (w/ws)·(cx − ws/2)` | PDF p.2, "Focal length and projection offset parameters" | `PixelIff.lean:33,37` (`hF_eq`, `hΔPx`) | pixel ↔ screen-shader units via `w/ws` ratio | — | None found — transcription matches verbatim, including the corrected `−w_shader/2` term the paper itself flags as a prior-version bug (PDF p.2, "Note that in a previous version... was missing") | **Established** |
-| Corrected tangential `q1=p1/F, q2=p2/F` | Not in the PDF — repository's own re-derivation (`docs/specification-questions.md` SQ-CV-06) | `DistortionConversionCorrected.lean`; consumed by `PixelIffCorrected.lean:78` | same | U→D | Repository-internal derivation, not yet confirmed by the paper's authors | **Open — maintainer response pending (sent 2026-08-15)**; independently supported by this audit's dimensional analysis (below), not yet independently confirmed by a reference implementation or the paper's authors |
+| Corrected tangential `q1=p1/F, q2=p2/F` | Not in the PDF — repository's own re-derivation (`docs/specification-questions.md` SQ-CV-06) | `DistortionConversionCorrected.lean`; consumed by `PixelIffCorrected.lean:78` | same | U→D | Repository-internal derivation, not yet confirmed by the paper's authors | **Open**; independently supported by this audit's dimensional analysis (below), not yet independently confirmed by a reference implementation or the paper's authors |
 | Pipeline theorems compare U→D formula shape on both sides | PDF defines `ε'_{x,d} = F·x''` (p.2) — i.e. relates *distorted* coordinates, which is what the Lean pipeline theorems reproduce | `Pipeline/PixelIff.lean:42-57`, `Pipeline/PixelIffCorrected.lean:83-100` | — | **Both sides U→D** — this is what the PDF's own equations describe | Separately, the OpenTrackIO *JSON schema*'s `distortion.model` field defaults to `"Brown-Conrady D-U"` (opposite direction) when omitted — this is a schema-level question, not a question about whether the Lean theorems faithfully formalize the PDF's U→D equations (they do) | **Established that the Lean theorems match the PDF's U→D equations; separately open whether a real producer/consumer is expected to tag `model="Brown-Conrady U-D"` for these coefficients to apply correctly — SQ-CV-07, maintainer response pending** |
 
 ### 4.1 Independent dimensional analysis: is `q=p/F²` or `q=p/F` consistent with the paper's own definitions?
@@ -718,14 +718,13 @@ Three distinct claims must not be conflated, per explicit instruction for this p
      using a separate mm-unit coefficient set never computed by this conversion), would
      produce correct undistortion. Same-direction coordinate conjugacy and native
      inverse-model interoperability are different mathematical obligations, and
-     establishing the first does not discharge the second (SQ-CV-07, still fully open,
-     pending maintainer response as of this audit).
+     establishing the first does not discharge the second (SQ-CV-07, still fully open
+     as of this audit).
 
 Resolving items under (3) requires either an erratum/clarification from the paper's
-authors (outreach already sent, response pending as of this audit — see
-`docs/specification-questions.md` SQ-CV-06/07) or a formal bridge theorem between the
-U→D coordinate-conjugacy result and OpenLensIO's native D→U undistortion function — see
-the end-of-audit note on what such a theorem would need to state.
+authors (see `docs/specification-questions.md` SQ-CV-06/07) or a formal bridge theorem
+between the U→D coordinate-conjugacy result and OpenLensIO's native D→U undistortion
+function — see the end-of-audit note on what such a theorem would need to state.
 
 ---
 
@@ -824,8 +823,8 @@ claimed global.
    compatibility re-export to also import `Pipeline.PixelIffCorrected` (§2.2); inline the
    `hp` caveat into `README.md:43`'s headline sentence (§3.1.1).
 6. **Not a remediation item — a process item.** Continue tracking SQ-CV-06/SQ-CV-07
-   maintainer outreach (sent 2026-08-15 to James Uren, Mo-Sys); this audit's §4.1
-   independently strengthens the case for SQ-CV-06 but does not close it.
+   as open specification questions; this audit's §4.1 independently strengthens
+   the case for SQ-CV-06 but does not close it.
 
 ---
 

@@ -170,14 +170,14 @@ cannot remove:
    for interop, physics notwithstanding" (unlikely, but not something this
    evidence can rule out), then downstream implementations following the
    spec-as-written would still need `/F²` to interoperate with each other,
-   even though it disagrees with OpenCV. Only the pending reply from James
-   Uren (SQ-CV-06, submitted 2026-08-15) can settle that.
+   even though it disagrees with OpenCV. Only an erratum or clarification
+   from the SMPTE RIS working group (SQ-CV-06) can settle that.
 
 Recommendation (not acted on, per instructions): this is strong enough
-evidence to attach to the outstanding email/erratum request as independent
+evidence to attach to the outstanding erratum request as independent
 confirmation, and to consider upgrading SQ-CV-06's internal confidence
-language even before a reply arrives — but the formal status change and any
-proof merge are left for the user to decide, as instructed.
+language even before a clarification arrives — but the formal status change
+and any proof merge are left for the user to decide, as instructed.
 
 ## 5. Reproducing this
 

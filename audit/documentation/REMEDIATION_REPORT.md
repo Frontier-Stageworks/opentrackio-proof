@@ -172,7 +172,7 @@ that list.
 - `scripts/generate_inventory.py`'s axiom table covers 29 curated principal theorems,
   not all 339 declarations (see `ENGINEERING_FOLLOWUP.md` §8).
 - The 259 `docs/laps/*` files were not individually re-read in full.
-- SQ-CV-06 and SQ-CV-07 remain open pending Mo-Sys's response (outreach sent 2026-08-15).
+- SQ-CV-06 and SQ-CV-07 remain open pending a maintainer response.
 - No CI was introduced (by design, per the task brief); the new scripts are shaped for
   straightforward future CI integration but are not yet wired into one.
 
