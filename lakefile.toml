@@ -19,7 +19,7 @@ defaultTargets = [
   "DistortionModel", "DeltaSemantics", "ProjectionModel", "FovModel", "AngleOfView",
   "ShaderCoords", "ExecutableSemanticOracle", "InjectivityModel",
   "PrincipalPointIdentity", "OverscanAsymmetry", "RigidTransform",
-  "TransformChain"
+  "TransformChain", "Quaternion"
 ]
 # Every `[[lean_lib]]` target declared below MUST appear in this list. A target
 # registered but omitted here is silently excluded from plain `lake build` —
@@ -318,6 +318,10 @@ srcDir = "camera_pose"
 
 [[lean_lib]]
 name = "TransformChain"
+srcDir = "camera_pose"
+
+[[lean_lib]]
+name = "Quaternion"
 srcDir = "camera_pose"
 
 [[require]]

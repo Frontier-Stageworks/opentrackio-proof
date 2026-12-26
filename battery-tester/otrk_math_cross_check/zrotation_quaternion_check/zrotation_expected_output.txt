@@ -1,0 +1,43 @@
+=== check_zrotation ===
+=== Positive, negative, and nontrivial z-rotation angles ===
+
+Positive right angle         angle=  90.00 deg  v=(1.000,0.000,0.000)
+  algebra.h rotate(q,v)   = (0.000000, 1.000000, 0.000000)
+  Lean closed form        = (0.000000, 1.000000, 0.000000)
+  MATCH
+
+Negative right angle         angle= -90.00 deg  v=(1.000,0.000,0.000)
+  algebra.h rotate(q,v)   = (0.000000, -1.000000, 0.000000)
+  Lean closed form        = (0.000000, -1.000000, 0.000000)
+  MATCH
+
+Positive nontrivial          angle=  37.00 deg  v=(0.300,-0.700,1.400)
+  algebra.h rotate(q,v)   = (0.660861, -0.378500, 1.400000)
+  Lean closed form        = (0.660861, -0.378500, 1.400000)
+  MATCH
+
+Negative nontrivial          angle= -53.00 deg  v=(0.300,-0.700,1.400)
+  algebra.h rotate(q,v)   = (-0.378500, -0.660861, 1.400000)
+  Lean closed form        = (-0.378500, -0.660861, 1.400000)
+  MATCH
+
+Positive near-straight       angle= 170.00 deg  v=(-0.400,0.900,-1.200)
+  algebra.h rotate(q,v)   = (0.237640, -0.955786, -1.200000)
+  Lean closed form        = (0.237640, -0.955786, -1.200000)
+  MATCH
+
+Negative near-straight       angle=-170.00 deg  v=(-0.400,0.900,-1.200)
+  algebra.h rotate(q,v)   = (0.550206, -0.816868, -1.200000)
+  Lean closed form        = (0.550206, -0.816868, -1.200000)
+  MATCH
+
+=== Sign equivalence: q and -q must rotate identically ===
+(conjAction_sign_invariant, general -- checked here only at
+ this one concrete angle/vector, as numeric evidence, not
+ as a substitute for that Lean theorem)
+
+q       = (w=0.861629, x=0.000000, y=0.000000, z=0.507538)
+-q      = (w=-0.861629, x=-0.000000, y=-0.000000, z=-0.507538)
+rotate(q,v)  = (1.204487, -0.095981, 2.300000)
+rotate(-q,v) = (1.204487, -0.095981, 2.300000)
+MATCH (sign-equivalence confirmed numerically)
